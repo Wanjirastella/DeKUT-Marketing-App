@@ -1,0 +1,205 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Verify ownership of connection test documents.
+    match /connection_tests/{userId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+    }
+
+    // Public information: active schools only.
+    match /schools/{schoolId} {
+      allow read: if resource.data.isActive == true;
+      allow write: if false;
+    }
+
+    // Public information: active courses only.
+    match /courses/{courseId} {
+      allow read: if resource.data.isActive == true;
+      allow write: if false;
+    }
+
+    // Campus visit submissions.
+    match /campus_visits/{visitId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll([
+          'institutionName',
+          'studentCount',
+          'visitDate',
+          'reason',
+          'submittedAt',
+          'status',
+          'submittedBy'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'institutionName',
+          'studentCount',
+          'visitDate',
+          'reason',
+          'submittedAt',
+          'status',
+          'submittedBy'
+        ])
+        && request.resource.data.institutionName is string
+        && request.resource.data.institutionName.size() > 0
+        && request.resource.data.institutionName.size() <= 150
+        && request.resource.data.studentCount is int
+        && request.resource.data.studentCount >= 1
+        && request.resource.data.visitDate is timestamp
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 1000
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.status == 'pending'
+        && request.resource.data.submittedBy == request.auth.uid;
+
+      allow read, update, delete: if false;
+    }
+
+    // General enquiries.
+    match /enquiries/{enquiryId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll([
+          'fullName',
+          'email',
+          'phone',
+          'category',
+          'subject',
+          'message',
+          'submittedAt',
+          'status',
+          'submittedBy'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'fullName',
+          'email',
+          'phone',
+          'category',
+          'subject',
+          'message',
+          'submittedAt',
+          'status',
+          'submittedBy'
+        ])
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() > 0
+        && request.resource.data.email is string
+        && request.resource.data.category is string
+        && request.resource.data.subject is string
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 3000
+        && request.resource.data.phone is string
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.status == 'pending'
+        && request.resource.data.submittedBy == request.auth.uid;
+
+      allow read, update, delete: if false;
+    }
+
+    // ==========================================
+    // DEKUT MARKETING AI - CHAT CONVERSATIONS
+    // ==========================================
+
+    function isVerifiedUser(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    match /users/{userId}/conversations/{conversationId} {
+
+      // Only the verified owner can access conversations.
+      allow read: if isVerifiedUser(userId);
+
+      // Create a new conversation.
+      allow create: if isVerifiedUser(userId)
+        && request.resource.data.keys().hasAll([
+          'title',
+          'createdAt',
+          'updatedAt',
+          'lastMessage',
+          'messageCount',
+          'isDeleted'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title',
+          'createdAt',
+          'updatedAt',
+          'lastMessage',
+          'messageCount',
+          'isDeleted'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 150
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastMessage is string
+        && request.resource.data.messageCount is int
+        && request.resource.data.messageCount >= 0
+        && request.resource.data.isDeleted == false;
+
+      // Update conversation details.
+      allow update: if isVerifiedUser(userId)
+        && request.resource.data.diff(resource.data)
+             .affectedKeys().hasOnly([
+               'title',
+               'updatedAt',
+               'lastMessage',
+               'messageCount',
+               'isDeleted'
+             ])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 150
+        && request.resource.data.lastMessage is string
+        && request.resource.data.messageCount is int
+        && request.resource.data.messageCount >= 0
+        && request.resource.data.isDeleted is bool;
+
+      // Delete a conversation document.
+      allow delete: if isVerifiedUser(userId);
+
+      // ========================================
+      // INDIVIDUAL CHAT MESSAGES
+      // ========================================
+
+      match /messages/{messageId} {
+
+        allow read: if isVerifiedUser(userId);
+
+        allow create: if isVerifiedUser(userId)
+          && request.resource.data.keys().hasAll([
+            'sender',
+            'text',
+            'timestamp'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'sender',
+            'text',
+            'timestamp'
+          ])
+          && request.resource.data.sender in [
+            'user',
+            'assistant'
+          ]
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 20000
+          && request.resource.data.timestamp == request.time;
+
+        // Users may update message feedback only.
+        allow update: if isVerifiedUser(userId)
+          && request.resource.data.diff(resource.data)
+               .affectedKeys().hasOnly(['feedback'])
+          && request.resource.data.feedback in [
+            'helpful',
+            'not_helpful'
+          ];
+
+        allow delete: if isVerifiedUser(userId);
+      }
+    }
+  }
+}

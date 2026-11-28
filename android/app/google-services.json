@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "542208172732",
+    "project_id": "dekut-marketing",
+    "storage_bucket": "dekut-marketing.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:542208172732:android:f315102fe5b311e23fa6b9",
+        "android_client_info": {
+          "package_name": "com.example.dekut_marketing"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhwbLFXwsItXRPTYG_t7R_jbXjNtfj7wY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

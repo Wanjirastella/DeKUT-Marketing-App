@@ -1,0 +1,43 @@
+
+name: dekut_marketing
+description: "DeKUT Marketing and AI Course Guidance App"
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Official Gemini SDK
+  google_generative_ai: ^0.4.7
+
+  # File/Image Picker for KCSE Result Slips
+  file_picker: ^13.1.0
+
+  # Web Launcher
+  url_launcher: ^6.3.2
+  http: ^1.6.0
+
+  # Firebase
+  firebase_core: ^4.15.0
+  firebase_auth: ^6.7.0
+  cloud_firestore: ^6.10.0
+
+  # Environment Variables
+  flutter_dotenv: ^6.0.1
+
+  # Save Light/Dark Theme Preference
+  shared_preferences: ^2.5.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
