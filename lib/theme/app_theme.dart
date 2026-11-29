@@ -5,6 +5,11 @@ class AppTheme {
   // Official DeKUT brand colors
   static const Color primaryGreen = Color(0xFF006837);
   static const Color accentGold = Color(0xFFFFC20E);
+  static const Color deepForestGreen = Color(0xFF004524);
+  static const Color emeraldAccent = Color(0xFF18A866);
+  static const Color crimsonAccent = Color(0xFFA61C24);
+  static const Color academicBlue = Color(0xFF0D47A1);
+  static const Color lightBorder = Color(0xFFD2E2D8);
 
   // Light theme colors
   static const Color surfaceLight = Color(0xFFF8F9FA);

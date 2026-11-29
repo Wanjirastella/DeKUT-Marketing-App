@@ -706,7 +706,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHero() {
     final size = MediaQuery.of(context).size;
-    final heroHeight = (size.height * 0.62).clamp(480.0, 640.0);
+    final double heroHeight =
+    (size.height * 0.62).clamp(480.0, 640.0).toDouble();
     final headlineSize = size.width < 600 ? 34.0 : 48.0;
     final slide = _slides[_currentSlide];
 
@@ -912,55 +913,67 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+
 Widget _buildFooter() {
   return Container(
     width: double.infinity,
-    color: const Color(0xFF002B1A),
+        color: const Color(0xFF002B1A),
     padding: const EdgeInsets.symmetric(vertical: 24),
+    decoration: BoxDecoration(
+      color: _dark ? const Color(0xFF0F1A13) : Colors.grey.shade100,
+    ),
     child: _constrained(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Dedan Kimathi University of Technology',
             style: TextStyle(
-              color: Colors.white,
+              color: _dark ? Colors.white : Colors.black87,
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
           Wrap(
+            spacing: 4,
             children: [
               TextButton(
-                onPressed: () =>
-                    _openUrl('https://www.dkut.ac.ke/'),
-                child: const Text(
+                onPressed: () => _openUrl('https://www.dkut.ac.ke/'),
+                child: Text(
                   'Official website',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(
+                    color: _dark ? Colors.white70 : Colors.black54,
+                  ),
                 ),
               ),
               TextButton(
                 onPressed: _showEnquiryForm,
-                child: const Text(
+                child: Text(
                   'Contact us',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(
+                    color: _dark ? Colors.white70 : Colors.black54,
+                  ),
                 ),
               ),
               TextButton(
                 onPressed: () => _goToTab(4),
-                child: const Text(
+                child: Text(
                   'FAQs',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(
+                    color: _dark ? Colors.white70 : Colors.black54,
+                  ),
                 ),
               ),
             ],
           ),
-          const Divider(color: Colors.white12),
+          Divider(
+            color: _dark ? Colors.white12 : Colors.black12,
+          ),
           Text(
             '© ${DateTime.now().year} DeKUT Marketing Plus',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.5),
+              color: _dark ? Colors.white54 : Colors.black54,
               fontSize: 12,
             ),
           ),

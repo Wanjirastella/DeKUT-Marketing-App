@@ -15,6 +15,11 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  final prefs = await SharedPreferences.getInstance();
+  final savedTheme = prefs.getString('themeMode');
+  DeKUTMarketingApp.themeNotifier.value =
+      savedTheme == 'dark' ? ThemeMode.dark : ThemeMode.light;
+
   runApp(const DeKUTMarketingApp());
 }
 
@@ -25,15 +30,13 @@ class DeKUTMarketingApp extends StatefulWidget {
       ValueNotifier(ThemeMode.light);
 
   static Future<void> toggleTheme() async {
-    final newMode =
-        themeNotifier.value == ThemeMode.light
-            ? ThemeMode.dark
-            : ThemeMode.light;
+    final newMode = themeNotifier.value == ThemeMode.light
+        ? ThemeMode.dark
+        : ThemeMode.light;
 
     themeNotifier.value = newMode;
 
     final prefs = await SharedPreferences.getInstance();
-
     await prefs.setString(
       'themeMode',
       newMode == ThemeMode.dark ? 'dark' : 'light',
@@ -41,28 +44,10 @@ class DeKUTMarketingApp extends StatefulWidget {
   }
 
   @override
-  State<DeKUTMarketingApp> createState() =>
-      _DeKUTMarketingAppState();
+  State<DeKUTMarketingApp> createState() => _DeKUTMarketingAppState();
 }
 
 class _DeKUTMarketingAppState extends State<DeKUTMarketingApp> {
-  @override
-  void initState() {
-    super.initState();
-    _loadThemePreference();
-  }
-
-  Future<void> _loadThemePreference() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    final savedTheme = prefs.getString('themeMode');
-
-    DeKUTMarketingApp.themeNotifier.value =
-        savedTheme == 'dark'
-            ? ThemeMode.dark
-            : ThemeMode.light;
-  }
-
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThemeMode>(
@@ -89,8 +74,7 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(
               child: CircularProgressIndicator(),
@@ -99,7 +83,6 @@ class AuthGate extends StatelessWidget {
         }
 
         final user = snapshot.data;
-
         if (user != null && user.emailVerified) {
           return const MainScreen();
         }

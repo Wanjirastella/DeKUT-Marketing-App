@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_constants.dart';
 import '../widgets/profile_sheet.dart';
+import '../widgets/theme_toggle_button.dart';
 import 'ai_home_screen.dart';
 import 'chat_test_screen.dart';
 import 'faqs_screen.dart';
@@ -79,7 +80,6 @@ class _MainScreenState extends State<MainScreen> {
       ),
       title: Row(
         children: [
-          // Logo tile
           Container(
             width: 42,
             height: 42,
@@ -99,7 +99,6 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          // Title + tagline
           Flexible(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -134,7 +133,7 @@ class _MainScreenState extends State<MainScreen> {
         ],
       ),
       actions: [
-        // Debug-only testing button (hidden in release builds).
+        const ThemeToggleButton(iconColor: Colors.white),
         if (kDebugMode)
           IconButton(
             tooltip: 'Test Chat Database',
@@ -163,10 +162,7 @@ class _MainScreenState extends State<MainScreen> {
 
     return Scaffold(
       appBar: _buildHeader(isDark),
-
-      // Preserves each tab's state when switching.
       body: IndexedStack(index: _selectedIndex, children: pages),
-
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _switchTab,
@@ -205,7 +201,6 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ],
       ),
-
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'discoverDekutAiGuide',
         onPressed: _openAIChatbot,
