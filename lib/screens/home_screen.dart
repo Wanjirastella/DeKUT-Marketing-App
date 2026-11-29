@@ -917,7 +917,6 @@ class _HomeScreenState extends State<HomeScreen> {
 Widget _buildFooter() {
   return Container(
     width: double.infinity,
-        color: const Color(0xFF002B1A),
     padding: const EdgeInsets.symmetric(vertical: 24),
     decoration: BoxDecoration(
       color: _dark ? const Color(0xFF0F1A13) : Colors.grey.shade100,
