@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -12,27 +13,36 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final PageController _heroController = PageController();
+  final ScrollController _tourScrollController = ScrollController();
+
+  Timer? _heroTimer;
+  Timer? _tourTimer;
+  DateTime? _pauseAutoScrollUntil;
+
   int _currentHeroIndex = 0;
 
   static const List<_HeroSlide> _heroSlides = [
     _HeroSlide(
-      title: 'Discover DeKUT.',
+      eyebrow: 'DEDAN KIMATHI UNIVERSITY OF TECHNOLOGY',
+      title: 'A Campus Built for Growth.',
       subtitle:
-          'A serene Nyeri campus built for innovation, hands-on learning, and vibrant student life.',
+          'A calm Nyeri setting where hands-on learning, active clubs, and campus life come together.',
       imagePath: 'assets/images/campus_hero_1.jpg',
       accentColor: AppTheme.accentGold,
     ),
     _HeroSlide(
-      title: 'Learn, Create & Belong.',
+      eyebrow: 'STUDENT LIFE & COMMUNITY',
+      title: 'Where Ideas & People Meet.',
       subtitle:
-          'From active student clubs and green spaces to practical discovery—experience DeKUT.',
+          'From student-led clubs and conservation trails to collaborative spaces—experience DeKUT.',
       imagePath: 'assets/images/campus_hero_2.jpg',
       accentColor: AppTheme.emeraldAccent,
     ),
     _HeroSlide(
-      title: 'Take Your Next Step.',
+      eyebrow: 'NYERI ECO-CAMPUS',
+      title: 'Nature Meets Innovation.',
       subtitle:
-          'Apply online, book a campus visit, or reach out with an inquiry anytime.',
+          'Green open spaces, focused study environments, and a welcoming student community.',
       imagePath: 'assets/images/campus_hero_3.jpg',
       accentColor: AppTheme.accentGold,
     ),
@@ -41,46 +51,41 @@ class _HomeScreenState extends State<HomeScreen> {
   static const List<_WhyDekutCardData> _whyDekutCards = [
     _WhyDekutCardData(
       title: 'Diverse Student Clubs',
-      eyebrow: 'STUDENT COMMUNITY',
       summary:
-          'Join active groups where students build real skills, lead initiatives, and connect beyond lectures.',
+          'Join active clubs to build communication, leadership, and teamwork skills beyond class.',
       imagePath: 'assets/images/why_clubs.jpg',
       accentColor: AppTheme.primaryGreen,
       icon: Icons.groups_rounded,
       subItems: [
         _ClubSpotlight(
           name: 'Marketing Club',
-          tag: 'Outreach & Media',
-          shortDesc: 'Campaigns, storytelling, events & brand outreach.',
+          tag: 'Brand & Outreach',
           fullDesc:
-              'Students collaborate on campus promotions, event storytelling, creative media, and community outreach—building practical communication and teamwork skills.',
+              'The Marketing Club brings students together around event promotion, campus storytelling, visual outreach, and audience engagement—ideal for students who enjoy people, creativity, and communication.',
           imagePath: 'assets/images/club_marketing.jpg',
           accentColor: AppTheme.accentGold,
         ),
         _ClubSpotlight(
           name: 'Wildlife & Conservancy Club',
           tag: 'Nature & Conservation',
-          shortDesc: 'Eco-walks, tree planting & protecting campus nature.',
           fullDesc:
-              'Focused on environmental stewardship, biodiversity awareness, and appreciating DeKUT’s natural surroundings and conservation spaces.',
+              'Members engage in environmental awareness, tree planting, nature walks, and caring for DeKUT’s green conservation spaces and local biodiversity.',
           imagePath: 'assets/images/club_wildlife.jpg',
           accentColor: AppTheme.emeraldAccent,
         ),
         _ClubSpotlight(
-          name: 'Tech & Innovation Clubs',
-          tag: 'Builders & Makers',
-          shortDesc: 'Coding, prototyping, robotics & peer learning.',
+          name: 'Tech & Innovation',
+          tag: 'Projects & Learning',
           fullDesc:
-              'A space for curious minds to experiment, build projects together, and learn from peers across disciplines.',
+              'A collaborative circle where students share coding, hardware, and problem-solving ideas through workshops and peer projects.',
           imagePath: 'assets/images/club_tech.jpg',
           accentColor: AppTheme.academicBlue,
         ),
         _ClubSpotlight(
-          name: 'Arts, Culture & Sports',
-          tag: 'Active Campus',
-          shortDesc: 'Music, drama, debate & recreation.',
+          name: 'Culture, Arts & Sports',
+          tag: 'Campus Energy',
           fullDesc:
-              'Balances academic focus with creative expression, cultural showcase events, and active sports/recreation.',
+              'From music, drama, and debate to outdoor games and fitness, students stay active and express their creativity all year.',
           imagePath: 'assets/images/club_culture_sports.jpg',
           accentColor: AppTheme.crimsonAccent,
         ),
@@ -88,86 +93,77 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
     _WhyDekutCardData(
       title: 'Green Eco-Campus in Nyeri',
-      eyebrow: 'ENVIRONMENT',
       summary:
-          'Study in a refreshing, nature-rich setting that encourages calm focus and outdoor balance.',
+          'Fresh air, tree-lined walkways, and a tranquil environment that keeps studying refreshing.',
       imagePath: 'assets/images/why_eco_campus.jpg',
       accentColor: AppTheme.emeraldAccent,
       icon: Icons.park_rounded,
       subItems: [
         _ClubSpotlight(
-          name: 'Scenic Grounds & Trails',
-          tag: 'Fresh Air',
-          shortDesc: 'Peaceful walkways and green open spaces.',
+          name: 'Conservancy & Trails',
+          tag: 'Eco-Campus',
           fullDesc:
-              'Wide green lawns and shaded paths give students a calm, refreshing atmosphere between classes and study sessions.',
-          imagePath: 'assets/images/why_eco_campus.jpg',
+              'DeKUT’s green surroundings and natural trails give students a calm, restorative space to walk, reflect, and connect with nature.',
+          imagePath: 'assets/images/club_wildlife.jpg',
           accentColor: AppTheme.emeraldAccent,
         ),
         _ClubSpotlight(
-          name: 'Conservancy & Biodiversity',
-          tag: 'Eco-Friendly',
-          shortDesc: 'Rich flora and natural campus habitats.',
+          name: 'Nyeri Highland Setting',
+          tag: 'Calm Atmosphere',
           fullDesc:
-              'DeKUT’s commitment to its natural environment makes campus life feel distinct, grounded, and inspiring.',
-          imagePath: 'assets/images/club_wildlife.jpg',
+              'Situated in Nyeri, the campus offers a focused, less-rushed environment well suited for concentrated learning.',
+          imagePath: 'assets/images/why_eco_campus.jpg',
           accentColor: AppTheme.primaryGreen,
         ),
       ],
     ),
     _WhyDekutCardData(
-      title: 'Hands-On & Practical Culture',
-      eyebrow: 'LEARNING BY DOING',
+      title: 'Practical & Hands-On Focus',
       summary:
-          'Strong emphasis on practical application, guided mentorship, and real-world problem solving.',
+          'Learn through applied work, structured guidance, and real projects—not theory alone.',
       imagePath: 'assets/images/why_practical.jpg',
       accentColor: AppTheme.accentGold,
-      icon: Icons.construction_rounded,
+      icon: Icons.build_circle_outlined,
       subItems: [
         _ClubSpotlight(
-          name: 'Labs & Studio Spaces',
-          tag: 'Practical Work',
-          shortDesc: 'Dedicated spaces for experiments and projects.',
+          name: 'Applied Learning',
+          tag: 'Real Practice',
           fullDesc:
-              'Students move beyond theory by testing ideas, working on projects, and gaining confidence through guided practice.',
+              'Courses and campus activities emphasize turning concepts into practical output, teamwork, and everyday problem solving.',
           imagePath: 'assets/images/why_practical.jpg',
           accentColor: AppTheme.accentGold,
         ),
         _ClubSpotlight(
-          name: 'Mentorship & Growth',
-          tag: 'Supportive Guidance',
-          shortDesc: 'Guidance that helps students grow step by step.',
+          name: 'Mentorship & Guidance',
+          tag: 'Skill Building',
           fullDesc:
-              'Supportive mentors and peers help new students settle in, explore interests, and build strong habits.',
+              'Accessible guidance helps students navigate academic expectations, club leadership, and personal growth.',
           imagePath: 'assets/images/club_marketing.jpg',
           accentColor: AppTheme.academicBlue,
         ),
       ],
     ),
     _WhyDekutCardData(
-      title: 'Welcoming Student Life',
-      eyebrow: 'CAMPUS SPIRIT',
+      title: 'Supportive Campus Community',
       summary:
-          'A friendly, inclusive atmosphere where friendships form easily and every student can thrive.',
+          'A welcoming student culture where newcomers settle in quickly and build lasting friendships.',
       imagePath: 'assets/images/why_student_life.jpg',
       accentColor: AppTheme.academicBlue,
       icon: Icons.favorite_rounded,
       subItems: [
         _ClubSpotlight(
-          name: 'Peer Connections',
-          tag: 'Community',
-          shortDesc: 'Collaborative study and social spaces.',
+          name: 'Peer Support',
+          tag: 'Belonging',
           fullDesc:
-              'Students from diverse backgrounds connect over shared projects, clubs, and everyday campus moments.',
+              'Shared study sessions, club meetups, and campus events make it easy to build friendships and feel at home.',
           imagePath: 'assets/images/why_student_life.jpg',
           accentColor: AppTheme.academicBlue,
         ),
         _ClubSpotlight(
-          name: 'Balanced Campus Rhythm',
+          name: 'Balanced Student Life',
           tag: 'Wellbeing',
-          shortDesc: 'Room for focus, rest, and personal growth.',
           fullDesc:
-              'A structured yet welcoming campus rhythm supports both academic dedication and personal wellbeing.',
+              'A healthy balance between academics, clubs, recreation, and rest helps students stay motivated.',
           imagePath: 'assets/images/club_culture_sports.jpg',
           accentColor: AppTheme.crimsonAccent,
         ),
@@ -180,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
       name: 'Main Gate & Entrance',
       tag: 'Welcome',
       description:
-          'The main entry point welcoming students, families, and guests to Dedan Kimathi University.',
+          'The main entry point welcoming prospective students, families, and visitors to DeKUT.',
       imagePath: 'assets/images/tour_gate.jpg',
       accent: AppTheme.primaryGreen,
     ),
@@ -188,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
       name: 'Resource Centre & Library',
       tag: 'Study Hub',
       description:
-          'Bright, quiet study spaces and learning resources supporting individual and group work.',
+          'Quiet reading areas and learning resources for focused study and group collaboration.',
       imagePath: 'assets/images/tour_library.jpg',
       accent: AppTheme.academicBlue,
     ),
@@ -196,27 +192,73 @@ class _HomeScreenState extends State<HomeScreen> {
       name: 'Conservancy & Green Grounds',
       tag: 'Nature',
       description:
-          'Lush greenery and natural trails that define DeKUT’s eco-conscious campus feel.',
+          'Lush greenery and natural trails that give DeKUT its signature eco-campus feel.',
       imagePath: 'assets/images/tour_conservancy.jpg',
       accent: AppTheme.emeraldAccent,
     ),
     _CampusSpot(
       name: 'Student Spaces & Grounds',
-      tag: 'Campus Life',
+      tag: 'Student Life',
       description:
-          'Gathering spots for club activities, conversations, and student events.',
+          'Open areas and gathering spots where clubs meet, connect, and host activities.',
       imagePath: 'assets/images/tour_student_spaces.jpg',
       accent: AppTheme.accentGold,
     ),
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _startAutoScrollTimers();
+  }
+
+  void _pauseAutoScrollBriefly() {
+    _pauseAutoScrollUntil = DateTime.now().add(const Duration(seconds: 6));
+  }
+
+  bool get _isAutoScrollPaused {
+    final until = _pauseAutoScrollUntil;
+    if (until == null) return false;
+    return DateTime.now().isBefore(until);
+  }
+
+  void _startAutoScrollTimers() {
+    _heroTimer = Timer.periodic(const Duration(milliseconds: 4500), (_) {
+      if (!mounted || _isAutoScrollPaused || !_heroController.hasClients) return;
+      final nextIndex = (_currentHeroIndex + 1) % _heroSlides.length;
+      _heroController.animateToPage(
+        nextIndex,
+        duration: const Duration(milliseconds: 550),
+        curve: Curves.easeInOutCubic,
+      );
+    });
+
+    _tourTimer = Timer.periodic(const Duration(milliseconds: 35), (_) {
+      if (!mounted || _isAutoScrollPaused || !_tourScrollController.hasClients) {
+        return;
+      }
+      final maxExtent = _tourScrollController.position.maxScrollExtent;
+      if (maxExtent <= 0) return;
+
+      final nextOffset = _tourScrollController.offset + 0.7;
+      if (nextOffset >= maxExtent) {
+        _tourScrollController.jumpTo(0);
+      } else {
+        _tourScrollController.jumpTo(nextOffset);
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    _heroTimer?.cancel();
+    _tourTimer?.cancel();
     _heroController.dispose();
+    _tourScrollController.dispose();
     super.dispose();
   }
 
-  // TODO: Replace with your existing Apply Online url_launcher implementation
+  // TODO: Hook this to your existing Apply Online url_launcher method
   Future<void> _onApplyOnline() async {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -226,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
   }
 
-  // TODO: Replace with your existing "Plan a campus visit" modal/dialog
+  // TODO: Hook this to your existing Plan a Visit modal/dialog
   void _onBookVisit() {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -236,7 +278,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
   }
 
-  // TODO: Replace with your existing Inquiry modal/dialog if you already have one
+  // TODO: Hook this to your existing Inquiry modal/dialog if you already have one
   void _onInquiry({String? prefilledTopic}) {
     final nameController = TextEditingController();
     final emailController = TextEditingController();
@@ -291,7 +333,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   );
               },
-              child: const Text('Submit Inquiry'),
+              child: const Text('Send Inquiry'),
             ),
           ],
         );
@@ -304,6 +346,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openSpotlightSheet(_ClubSpotlight item) {
+    _pauseAutoScrollBriefly();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -373,7 +416,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _onInquiry(prefilledTopic: item.name);
                     },
                     icon: const Icon(Icons.help_outline_rounded, size: 18),
-                    label: const Text('Ask About This'),
+                    label: const Text('Send Inquiry'),
                   ),
                 ],
               ),
@@ -385,6 +428,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openTourSpotSheet(_CampusSpot spot) {
+    _pauseAutoScrollBriefly();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -442,7 +486,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _onBookVisit();
                 },
                 icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                label: const Text('Book a Visit to See It'),
+                label: const Text('Book a Visit'),
               ),
             ],
           ),
@@ -463,10 +507,10 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeroCarousel(),
-            const SizedBox(height: 30),
+            _buildAutoHeroCarousel(),
+            const SizedBox(height: 28),
 
-            // Section 1: Why DeKUT? (Photo cards + descriptions + clubs)
+            // Why DeKUT (Photo cards + club spotlights)
             _SectionWrapper(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -475,11 +519,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     eyebrow: 'WHY DEKUT',
                     title: 'What Makes DeKUT Special',
                     subtitle:
-                        'Photos, stories, and student clubs—tap any highlight or club to read more.',
+                        'Tap any club or highlight badge to view its photo and details.',
                     headingColor: headingColor,
                     mutedColor: mutedColor,
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final isTwoCol = constraints.maxWidth >= 680;
@@ -491,7 +535,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisCount: isTwoCol ? 2 : 1,
                           crossAxisSpacing: 16,
                           mainAxisSpacing: 16,
-                          mainAxisExtent: 355,
+                          mainAxisExtent: 286,
                         ),
                         itemBuilder: (context, index) {
                           return _WhyDekutCard(
@@ -508,207 +552,127 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 30),
 
-            // Section 2: Campus Tour Photo Strip
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _SectionHeading(
+            // Aligned Auto-Scrolling Campus Tour Strip
+            _SectionWrapper(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _SectionHeading(
                     eyebrow: 'CAMPUS TOUR',
                     title: 'Around the Grounds',
                     subtitle:
-                        'Browse campus spots and tap any photo for a closer view.',
+                        'Auto-scrolling campus tour—swipe or tap any spot to inspect.',
                     headingColor: headingColor,
                     mutedColor: mutedColor,
                   ),
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  height: 215,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _tourSpots.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 14),
-                    itemBuilder: (context, index) {
-                      final spot = _tourSpots[index];
-                      return InkWell(
-                        onTap: () => _openTourSpotSheet(spot),
-                        borderRadius: BorderRadius.circular(18),
-                        child: SizedBox(
-                          width: 255,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(18),
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                _PhotoSlot(
-                                  imagePath: spot.imagePath,
-                                  accentColor: spot.accent,
-                                ),
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.transparent,
-                                        Colors.black.withValues(alpha: 0.80),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.all(14),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: spot.accent,
-                                          borderRadius:
-                                              BorderRadius.circular(999),
-                                        ),
-                                        child: Text(
-                                          spot.tag,
-                                          style: const TextStyle(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: Colors.black87,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        spot.name,
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
+                  const SizedBox(height: 14),
+                  NotificationListener<ScrollNotification>(
+                    onNotification: (notification) {
+                      if (notification is ScrollStartNotification &&
+                          notification.dragDetails != null) {
+                        _pauseAutoScrollBriefly();
+                      }
+                      return false;
                     },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 32),
-
-            // Section 3: Apply Online, Book a Visit & Inquiry
-            _SectionWrapper(
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: isDark ? AppTheme.darkSurface : Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Connect With DeKUT',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        color: headingColor,
+                    child: SizedBox(
+                      height: 215,
+                      child: ListView.separated(
+                        controller: _tourScrollController,
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _tourSpots.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 14),
+                        itemBuilder: (context, index) {
+                          final spot = _tourSpots[index];
+                          return InkWell(
+                            onTap: () => _openTourSpotSheet(spot),
+                            borderRadius: BorderRadius.circular(18),
+                            child: SizedBox(
+                              width: 260,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(18),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    _PhotoSlot(
+                                      imagePath: spot.imagePath,
+                                      accentColor: spot.accent,
+                                    ),
+                                    DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Colors.transparent,
+                                            Colors.black.withValues(alpha: 0.80),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(14),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: spot.accent,
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                            ),
+                                            child: Text(
+                                              spot.tag,
+                                              style: const TextStyle(
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: Colors.black87,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            spot.name,
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Ready to apply, visit the campus in person, or ask a question?',
-                      style: TextStyle(fontSize: 13.5, color: mutedColor),
-                    ),
-                    const SizedBox(height: 18),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: _onApplyOnline,
-                          icon: const Icon(Icons.assignment_turned_in_outlined,
-                              size: 18),
-                          label: const Text('Apply Online'),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: isDark
-                                ? AppTheme.emeraldAccent
-                                : AppTheme.primaryGreen,
-                            foregroundColor: isDark
-                                ? AppTheme.darkBackground
-                                : Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 14,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: _onBookVisit,
-                          icon: const Icon(Icons.calendar_month_outlined,
-                              size: 18),
-                          label: const Text('Book a Visit'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: isDark
-                                ? AppTheme.accentGold
-                                : AppTheme.deepForestGreen,
-                            side: BorderSide(
-                              color: isDark
-                                  ? AppTheme.accentGold
-                                  : AppTheme.primaryGreen,
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 14,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                        TextButton.icon(
-                          onPressed: () => _onInquiry(),
-                          icon: Icon(
-                            Icons.mail_outline_rounded,
-                            size: 18,
-                            color: isDark
-                                ? AppTheme.accentGold
-                                : AppTheme.academicBlue,
-                          ),
-                          label: Text(
-                            'Inquiry',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppTheme.accentGold
-                                  : AppTheme.academicBlue,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 30),
+
+            // Action Hub: Apply Online, Book a Visit & Inquiry
+            _SectionWrapper(
+              child: _ConnectHubCard(
+                isDark: isDark,
+                headingColor: headingColor,
+                mutedColor: mutedColor,
+                onApplyOnline: _onApplyOnline,
+                onBookVisit: _onBookVisit,
+                onInquiry: () => _onInquiry(),
               ),
             ),
           ],
@@ -717,141 +681,125 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHeroCarousel() {
+  Widget _buildAutoHeroCarousel() {
     return SizedBox(
-      height: 330,
+      height: 290,
       width: double.infinity,
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _heroController,
-            itemCount: _heroSlides.length,
-            onPageChanged: (index) => setState(() => _currentHeroIndex = index),
-            itemBuilder: (context, index) {
-              final slide = _heroSlides[index];
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  _PhotoSlot(
-                    imagePath: slide.imagePath,
-                    accentColor: slide.accentColor,
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          AppTheme.deepForestGreen.withValues(alpha: 0.45),
-                          Colors.black.withValues(alpha: 0.78),
-                        ],
-                      ),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification is ScrollStartNotification &&
+              notification.dragDetails != null) {
+            _pauseAutoScrollBriefly();
+          }
+          return false;
+        },
+        child: Stack(
+          children: [
+            PageView.builder(
+              controller: _heroController,
+              itemCount: _heroSlides.length,
+              onPageChanged: (index) =>
+                  setState(() => _currentHeroIndex = index),
+              itemBuilder: (context, index) {
+                final slide = _heroSlides[index];
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _PhotoSlot(
+                      imagePath: slide.imagePath,
+                      accentColor: slide.accentColor,
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 46),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 720),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              slide.title,
-                              style: const TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                height: 1.15,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              slide.subtitle,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                color: Colors.white70,
-                                height: 1.5,
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            Wrap(
-                              spacing: 12,
-                              runSpacing: 10,
-                              children: [
-                                ElevatedButton(
-                                  onPressed: _onApplyOnline,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppTheme.accentGold,
-                                    foregroundColor: AppTheme.deepForestGreen,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 20,
-                                      vertical: 12,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Apply Online',
-                                    style:
-                                        TextStyle(fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                                OutlinedButton(
-                                  onPressed: _onBookVisit,
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    side:
-                                        const BorderSide(color: Colors.white70),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 20,
-                                      vertical: 12,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Plan a Visit',
-                                    style:
-                                        TextStyle(fontWeight: FontWeight.w600),
-                                  ),
-                                ),
-                              ],
-                            ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            AppTheme.deepForestGreen.withValues(alpha: 0.72),
+                            Colors.black.withValues(alpha: 0.78),
                           ],
                         ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-          Positioned(
-            bottom: 14,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_heroSlides.length, (index) {
-                final active = index == _currentHeroIndex;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: active ? 22 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: active ? AppTheme.accentGold : Colors.white54,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 42),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 740),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                slide.eyebrow,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.4,
+                                  color: AppTheme.accentGold,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                slide.title,
+                                style: const TextStyle(
+                                  fontSize: 31,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  height: 1.15,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                slide.subtitle,
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  color: Colors.white70,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 );
-              }),
+              },
             ),
-          ),
-        ],
+            Positioned(
+              bottom: 14,
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(_heroSlides.length, (index) {
+                  final active = index == _currentHeroIndex;
+                  return GestureDetector(
+                    onTap: () {
+                      _pauseAutoScrollBriefly();
+                      _heroController.animateToPage(
+                        index,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOut,
+                      );
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: active ? 22 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: active ? AppTheme.accentGold : Colors.white54,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -881,6 +829,15 @@ class _WhyDekutCard extends StatelessWidget {
         border: Border.all(
           color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder,
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: AppTheme.deepForestGreen.withValues(alpha: 0.05),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -888,7 +845,7 @@ class _WhyDekutCard extends StatelessWidget {
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
             child: SizedBox(
-              height: 122,
+              height: 112,
               width: double.infinity,
               child: _PhotoSlot(
                 imagePath: data.imagePath,
@@ -898,40 +855,45 @@ class _WhyDekutCard extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              padding: const EdgeInsets.fromLTRB(15, 11, 15, 13),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(data.icon, size: 18, color: data.accentColor),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          data.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: headingColor,
+                      Row(
+                        children: [
+                          Icon(data.icon, size: 18, color: data.accentColor),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              data.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w800,
+                                color: headingColor,
+                              ),
+                            ),
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        data.summary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.35,
+                          color: mutedColor,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    data.summary,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.35,
-                      color: mutedColor,
-                    ),
-                  ),
-                  const Spacer(),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
@@ -976,6 +938,263 @@ class _WhyDekutCard extends StatelessWidget {
   }
 }
 
+class _ConnectHubCard extends StatelessWidget {
+  const _ConnectHubCard({
+    required this.isDark,
+    required this.headingColor,
+    required this.mutedColor,
+    required this.onApplyOnline,
+    required this.onBookVisit,
+    required this.onInquiry,
+  });
+
+  final bool isDark;
+  final Color headingColor;
+  final Color mutedColor;
+  final VoidCallback onApplyOnline;
+  final VoidCallback onBookVisit;
+  final VoidCallback onInquiry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? const [AppTheme.darkSurface, AppTheme.darkElevated]
+              : const [Colors.white, Color(0xFFF1F7F3)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: isDark
+              ? AppTheme.accentGold.withValues(alpha: 0.45)
+              : AppTheme.primaryGreen.withValues(alpha: 0.25),
+          width: 1.2,
+        ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: AppTheme.deepForestGreen.withValues(alpha: 0.08),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            child: const Row(
+              children: [
+                Expanded(
+                  child: ColoredBox(
+                    color: AppTheme.primaryGreen,
+                    child: SizedBox(height: 4),
+                  ),
+                ),
+                Expanded(
+                  child: ColoredBox(
+                    color: AppTheme.accentGold,
+                    child: SizedBox(height: 4),
+                  ),
+                ),
+                Expanded(
+                  child: ColoredBox(
+                    color: AppTheme.academicBlue,
+                    child: SizedBox(height: 4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'NEXT STEPS',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                    color: AppTheme.accentGold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Connect With DeKUT',
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: headingColor,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Start your online application, schedule a campus visit, or ask a question directly.',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    height: 1.45,
+                    color: mutedColor,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isRow = constraints.maxWidth >= 620;
+                    final tiles = [
+                      _ActionTile(
+                        title: 'Apply Online',
+                        subtitle: 'Begin your application',
+                        icon: Icons.edit_note_rounded,
+                        filled: true,
+                        accentColor: isDark
+                            ? AppTheme.emeraldAccent
+                            : AppTheme.primaryGreen,
+                        foregroundColor: isDark
+                            ? AppTheme.darkBackground
+                            : Colors.white,
+                        onTap: onApplyOnline,
+                      ),
+                      _ActionTile(
+                        title: 'Book a Visit',
+                        subtitle: 'Plan a campus tour',
+                        icon: Icons.calendar_month_rounded,
+                        filled: false,
+                        accentColor: isDark
+                            ? AppTheme.accentGold
+                            : AppTheme.primaryGreen,
+                        foregroundColor: headingColor,
+                        onTap: onBookVisit,
+                      ),
+                      _ActionTile(
+                        title: 'Send Inquiry',
+                        subtitle: 'Ask our team a question',
+                        icon: Icons.mark_email_read_outlined,
+                        filled: false,
+                        accentColor: isDark
+                            ? AppTheme.accentGold
+                            : AppTheme.academicBlue,
+                        foregroundColor: headingColor,
+                        onTap: onInquiry,
+                      ),
+                    ];
+
+                    if (isRow) {
+                      return Row(
+                        children: [
+                          Expanded(child: tiles[0]),
+                          const SizedBox(width: 12),
+                          Expanded(child: tiles[1]),
+                          const SizedBox(width: 12),
+                          Expanded(child: tiles[2]),
+                        ],
+                      );
+                    }
+
+                    return Column(
+                      children: [
+                        tiles[0],
+                        const SizedBox(height: 10),
+                        tiles[1],
+                        const SizedBox(height: 10),
+                        tiles[2],
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.filled,
+    required this.accentColor,
+    required this.foregroundColor,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool filled;
+  final Color accentColor;
+  final Color foregroundColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: filled ? accentColor : accentColor.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: filled
+                  ? AppTheme.accentGold
+                  : accentColor.withValues(alpha: 0.55),
+              width: filled ? 1.2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: filled ? foregroundColor : accentColor,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: foregroundColor,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: foregroundColor.withValues(alpha: 0.78),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PhotoSlot extends StatelessWidget {
   const _PhotoSlot({
     required this.imagePath,
@@ -998,7 +1217,7 @@ class _PhotoSlot extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: [
                 AppTheme.deepForestGreen,
-                accentColor.withValues(alpha: 0.6),
+                accentColor.withValues(alpha: 0.65),
               ],
             ),
           ),
@@ -1009,8 +1228,8 @@ class _PhotoSlot extends StatelessWidget {
             children: [
               const Icon(
                 Icons.add_photo_alternate_outlined,
-                color: Colors.white,
-                size: 26,
+                
+                size: 24,
               ),
               const SizedBox(height: 4),
               Text(
@@ -1020,7 +1239,7 @@ class _PhotoSlot extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 11,
-                
+                  
                 ),
               ),
             ],
@@ -1099,12 +1318,14 @@ class _SectionHeading extends StatelessWidget {
 
 class _HeroSlide {
   const _HeroSlide({
+    required this.eyebrow,
     required this.title,
     required this.subtitle,
     required this.imagePath,
     required this.accentColor,
   });
 
+  final String eyebrow;
   final String title;
   final String subtitle;
   final String imagePath;
@@ -1114,7 +1335,6 @@ class _HeroSlide {
 class _WhyDekutCardData {
   const _WhyDekutCardData({
     required this.title,
-    required this.eyebrow,
     required this.summary,
     required this.imagePath,
     required this.accentColor,
@@ -1123,7 +1343,6 @@ class _WhyDekutCardData {
   });
 
   final String title;
-  final String eyebrow;
   final String summary;
   final String imagePath;
   final Color accentColor;
@@ -1135,7 +1354,6 @@ class _ClubSpotlight {
   const _ClubSpotlight({
     required this.name,
     required this.tag,
-    required this.shortDesc,
     required this.fullDesc,
     required this.imagePath,
     required this.accentColor,
@@ -1143,7 +1361,6 @@ class _ClubSpotlight {
 
   final String name;
   final String tag;
-  final String shortDesc;
   final String fullDesc;
   final String imagePath;
   final Color accentColor;

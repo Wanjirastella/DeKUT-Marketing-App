@@ -1,11 +1,8 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
-import '../constants/app_constants.dart';
+import '../theme/app_theme.dart';
 import '../widgets/profile_sheet.dart';
 import '../widgets/theme_toggle_button.dart';
-import 'ai_home_screen.dart';
-import 'chat_test_screen.dart';
 import 'faqs_screen.dart';
 import 'home_screen.dart';
 import 'institutes_screen.dart';
@@ -22,126 +19,69 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
-  static const Color primaryGreen = Color(0xFF006837);
-  static const Color darkGreen = Color(0xFF003D25);
-  static const Color accentGold = Color(0xFFFFB800);
-
   void _switchTab(int index) {
-    if (_selectedIndex == index) return;
+    if (index < 0 || index > 4) return;
     setState(() => _selectedIndex = index);
   }
 
-  void _openAIChatbot() {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const AiHomeScreen()),
-    );
-  }
-
-  void _openChatTestScreen() {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const ChatTestScreen()),
-    );
-  }
-
-  /// Gives list tabs extra bottom space so the AI Guide button
-  /// never covers the last item.
-  Widget _withFabSpace(Widget page) {
-    final media = MediaQuery.of(context);
-    return MediaQuery(
-      data: media.copyWith(
-        padding: media.padding.copyWith(bottom: media.padding.bottom + 88),
-      ),
-      child: page,
+  Widget _withFabSpace(Widget child) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 76),
+      child: child,
     );
   }
 
   PreferredSizeWidget _buildHeader(bool isDark) {
     return AppBar(
-      automaticallyImplyLeading: false,
-      toolbarHeight: 68,
+      backgroundColor: isDark ? AppTheme.darkBackground : AppTheme.primaryGreen,
+      foregroundColor: Colors.white,
       elevation: 0,
       scrolledUnderElevation: 0,
-      centerTitle: false,
-      backgroundColor: Colors.transparent,
-      foregroundColor: Colors.white,
+      automaticallyImplyLeading: false,
       titleSpacing: 16,
-      flexibleSpace: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? const [Color(0xFF09130E), Color(0xFF123022)]
-                : const [darkGreen, primaryGreen],
-          ),
-        ),
-      ),
       title: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 42,
-            height: 42,
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppTheme.accentGold,
+                width: 1.4,
+              ),
             ),
             child: Image.asset(
               'assets/images/logo.png',
+              height: 24,
               fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const Icon(
                 Icons.school_rounded,
-                color: primaryGreen,
-                size: 26,
+                size: 22,
+                color: AppTheme.primaryGreen,
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppConstants.appName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 1),
-                const Text(
-                  AppConstants.tagline,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Color(0xFFFFC20E),
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.6,
-                  ),
-                ),
-              ],
+          const SizedBox(width: 10),
+          const Text(
+            'DeKUT Marketing',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.2,
+              color: Colors.white,
             ),
           ),
         ],
       ),
       actions: [
-        const ThemeToggleButton(iconColor: Colors.white),
-        if (kDebugMode)
-          IconButton(
-            tooltip: 'Test Chat Database',
-            onPressed: _openChatTestScreen,
-            icon: const Icon(Icons.cloud_upload_rounded),
-          ),
+        ThemeToggleButton(
+          iconColor: isDark ? AppTheme.accentGold : Colors.white,
+        ),
+        const SizedBox(width: 6),
         const Padding(
-          padding: EdgeInsets.only(right: 16, left: 4),
+          padding: EdgeInsets.only(right: 14),
           child: ProfileAvatarButton(),
         ),
       ],
@@ -162,56 +102,44 @@ class _MainScreenState extends State<MainScreen> {
 
     return Scaffold(
       appBar: _buildHeader(isDark),
-      body: IndexedStack(index: _selectedIndex, children: pages),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: pages,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _switchTab,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        indicatorColor: primaryGreen.withValues(alpha: 0.13),
-        elevation: 3,
-        height: 68,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
+        indicatorColor: isDark
+            ? AppTheme.emeraldAccent.withValues(alpha: 0.22)
+            : AppTheme.primaryGreen.withValues(alpha: 0.14),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded, color: primaryGreen),
+            selectedIcon: Icon(Icons.home_rounded),
             label: 'Home',
           ),
           NavigationDestination(
             icon: Icon(Icons.school_outlined),
-            selectedIcon: Icon(Icons.school_rounded, color: primaryGreen),
+            selectedIcon: Icon(Icons.school_rounded),
             label: 'Schools',
           ),
           NavigationDestination(
             icon: Icon(Icons.account_balance_outlined),
-            selectedIcon:
-                Icon(Icons.account_balance_rounded, color: primaryGreen),
+            selectedIcon: Icon(Icons.account_balance_rounded),
             label: 'Institutes',
           ),
           NavigationDestination(
             icon: Icon(Icons.workspace_premium_outlined),
-            selectedIcon:
-                Icon(Icons.workspace_premium_rounded, color: primaryGreen),
+            selectedIcon: Icon(Icons.workspace_premium_rounded),
             label: 'Short Courses',
           ),
           NavigationDestination(
             icon: Icon(Icons.help_outline_rounded),
-            selectedIcon: Icon(Icons.help_rounded, color: primaryGreen),
+            selectedIcon: Icon(Icons.help_rounded),
             label: 'FAQs',
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'discoverDekutAiGuide',
-        onPressed: _openAIChatbot,
-        backgroundColor: accentGold,
-        foregroundColor: darkGreen,
-        elevation: 4,
-        icon: const Icon(Icons.smart_toy_rounded),
-        label: const Text(
-          'AI Guide',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
       ),
     );
   }
