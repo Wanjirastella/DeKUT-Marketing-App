@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../services/submission_service.dart';
 import '../theme/app_theme.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -54,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
       summary:
           'Join active clubs to build communication, leadership, and teamwork skills beyond class.',
       imagePath: 'assets/images/why_clubs.jpg',
+      imageAlignment: Alignment(0, -0.25),
       accentColor: AppTheme.primaryGreen,
       icon: Icons.groups_rounded,
       subItems: [
@@ -63,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
           fullDesc:
               'The Marketing Club brings students together around event promotion, campus storytelling, visual outreach, and audience engagement—ideal for students who enjoy people, creativity, and communication.',
           imagePath: 'assets/images/club_marketing.jpg',
+          imageAlignment: Alignment(0, -0.25),
           accentColor: AppTheme.accentGold,
         ),
         _ClubSpotlight(
@@ -79,6 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
           fullDesc:
               'A collaborative circle where students share coding, hardware, and problem-solving ideas through workshops and peer projects.',
           imagePath: 'assets/images/club_tech.jpg',
+          imageAlignment: Alignment(0, -0.25),
           accentColor: AppTheme.academicBlue,
         ),
         _ClubSpotlight(
@@ -87,6 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
           fullDesc:
               'From music, drama, and debate to outdoor games and fitness, students stay active and express their creativity all year.',
           imagePath: 'assets/images/club_culture_sports.jpg',
+          imageAlignment: Alignment(0, -0.25),
           accentColor: AppTheme.crimsonAccent,
         ),
       ],
@@ -122,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
       summary:
           'Learn through applied work, structured guidance, and real projects—not theory alone.',
       imagePath: 'assets/images/why_practical.jpg',
+      imageAlignment: Alignment(0, -0.2),
       accentColor: AppTheme.accentGold,
       icon: Icons.build_circle_outlined,
       subItems: [
@@ -131,6 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
           fullDesc:
               'Courses and campus activities emphasize turning concepts into practical output, teamwork, and everyday problem solving.',
           imagePath: 'assets/images/why_practical.jpg',
+          imageAlignment: Alignment(0, -0.2),
           accentColor: AppTheme.accentGold,
         ),
         _ClubSpotlight(
@@ -139,6 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
           fullDesc:
               'Accessible guidance helps students navigate academic expectations, club leadership, and personal growth.',
           imagePath: 'assets/images/club_marketing.jpg',
+          imageAlignment: Alignment(0, -0.25),
           accentColor: AppTheme.academicBlue,
         ),
       ],
@@ -148,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
       summary:
           'A welcoming student culture where newcomers settle in quickly and build lasting friendships.',
       imagePath: 'assets/images/why_student_life.jpg',
+      imageAlignment: Alignment(0, -0.2),
       accentColor: AppTheme.academicBlue,
       icon: Icons.favorite_rounded,
       subItems: [
@@ -157,6 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
           fullDesc:
               'Shared study sessions, club meetups, and campus events make it easy to build friendships and feel at home.',
           imagePath: 'assets/images/why_student_life.jpg',
+          imageAlignment: Alignment(0, -0.2),
           accentColor: AppTheme.academicBlue,
         ),
         _ClubSpotlight(
@@ -165,6 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
           fullDesc:
               'A healthy balance between academics, clubs, recreation, and rest helps students stay motivated.',
           imagePath: 'assets/images/club_culture_sports.jpg',
+          imageAlignment: Alignment(0, -0.25),
           accentColor: AppTheme.crimsonAccent,
         ),
       ],
@@ -258,91 +270,333 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  // TODO: Hook this to your existing Apply Online url_launcher method
   Future<void> _onApplyOnline() async {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Opening DeKUT Online Application...')),
-      );
-  }
-
-  // TODO: Hook this to your existing Plan a Visit modal/dialog
-  void _onBookVisit() {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Opening Plan a Campus Visit...')),
-      );
-  }
-
-  // TODO: Hook this to your existing Inquiry modal/dialog if you already have one
-  void _onInquiry({String? prefilledTopic}) {
-    final nameController = TextEditingController();
-    final emailController = TextEditingController();
-    final messageController = TextEditingController(
-      text: prefilledTopic != null ? 'Inquiry about $prefilledTopic: ' : '',
+    final uri = Uri.parse('https://admissions.dkut.ac.ke/');
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
     );
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not open admissions.dkut.ac.ke'),
+          ),
+        );
+    }
+  }
+
+  void _onBookVisit() {
+    final institutionController = TextEditingController();
+    final countController = TextEditingController(text: '1');
+    final reasonController = TextEditingController();
+    DateTime selectedDate = DateTime.now().add(const Duration(days: 3));
+    bool isSubmitting = false;
 
     showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Send an Inquiry'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Your Name'),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final formattedDate =
+                '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+
+            return AlertDialog(
+              title: const Text('Book a Campus Visit'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: institutionController,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: 'School / Institution or Visitor Name',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: countController,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: 'Number of Visitors / Students',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(child: Text('Visit Date: $formattedDate')),
+                        TextButton(
+                          onPressed: isSubmitting
+                              ? null
+                              : () async {
+                                  final picked = await showDatePicker(
+                                    context: context,
+                                    initialDate: selectedDate,
+                                    firstDate: DateTime.now(),
+                                    lastDate: DateTime.now()
+                                        .add(const Duration(days: 180)),
+                                  );
+                                  if (picked != null) {
+                                    setDialogState(() => selectedDate = picked);
+                                  }
+                                },
+                          child: const Text('Pick Date'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: reasonController,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        labelText: 'Reason / Areas of Interest',
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Email Address'),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: messageController,
-                  maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Your Inquiry'),
+                FilledButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          final institution = institutionController.text.trim();
+                          final count =
+                              int.tryParse(countController.text.trim()) ?? 1;
+                          final reason = reasonController.text.trim();
+
+                          if (institution.isEmpty || reason.isEmpty) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Please enter your name/institution and reason for visiting.',
+                                  ),
+                                ),
+                              );
+                            return;
+                          }
+
+                          setDialogState(() => isSubmitting = true);
+                          try {
+                            await SubmissionService.submitCampusVisit(
+                              institutionName: institution,
+                              studentCount: count < 1 ? 1 : count,
+                              visitDate: selectedDate,
+                              reason: reason,
+                            );
+                            if (dialogContext.mounted) {
+                              Navigator.of(dialogContext).pop();
+                            }
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Campus visit request submitted.',
+                                  ),
+                                ),
+                              );
+                          } catch (e) {
+                            setDialogState(() => isSubmitting = false);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    e.toString().replaceFirst('Exception: ', ''),
+                                  ),
+                                ),
+                              );
+                          }
+                        },
+                  child: Text(isSubmitting ? 'Submitting...' : 'Confirm Visit'),
                 ),
               ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                if (!mounted) return;
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    const SnackBar(
-                      content: Text('Your inquiry has been submitted.'),
-                    ),
-                  );
-              },
-              child: const Text('Send Inquiry'),
-            ),
-          ],
+            );
+          },
         );
       },
-    ).whenComplete(() {
-      nameController.dispose();
-      emailController.dispose();
-      messageController.dispose();
-    });
+    );
+  }
+
+  void _onInquiry({String? prefilledTopic}) {
+    final nameController = TextEditingController();
+    final emailController = TextEditingController();
+    final phoneController = TextEditingController();
+    final subjectController = TextEditingController(
+      text: prefilledTopic != null ? 'Inquiry about $prefilledTopic' : '',
+    );
+    final messageController = TextEditingController();
+    String category = 'Admissions & Courses';
+    bool isSubmitting = false;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Send an Inquiry'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: nameController,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(labelText: 'Full Name'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      decoration:
+                          const InputDecoration(labelText: 'Email Address'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: phoneController,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      decoration:
+                          const InputDecoration(labelText: 'Phone Number'),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: category,
+                      decoration: const InputDecoration(labelText: 'Category'),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'Admissions & Courses',
+                          child: Text('Admissions & Courses'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Campus Life & Clubs',
+                          child: Text('Campus Life & Clubs'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Campus Visits',
+                          child: Text('Campus Visits'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'General Enquiry',
+                          child: Text('General Enquiry'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          setDialogState(() => category = value);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: subjectController,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(labelText: 'Subject'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: messageController,
+                      maxLines: 3,
+                      decoration: const InputDecoration(labelText: 'Message'),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          final fullName = nameController.text.trim();
+                          final email = emailController.text.trim();
+                          final phone = phoneController.text.trim();
+                          final subject = subjectController.text.trim();
+                          final message = messageController.text.trim();
+
+                          if (fullName.isEmpty ||
+                              email.isEmpty ||
+                              subject.isEmpty ||
+                              message.isEmpty) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Please fill in your name, email, subject, and message.',
+                                  ),
+                                ),
+                              );
+                            return;
+                          }
+
+                          setDialogState(() => isSubmitting = true);
+                          try {
+                            await SubmissionService.submitEnquiry(
+                              fullName: fullName,
+                              email: email,
+                              phone: phone,
+                              category: category,
+                              subject: subject,
+                              message: message,
+                            );
+                            if (dialogContext.mounted) {
+                              Navigator.of(dialogContext).pop();
+                            }
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Your inquiry has been submitted.',
+                                  ),
+                                ),
+                              );
+                          } catch (e) {
+                            setDialogState(() => isSubmitting = false);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    e.toString().replaceFirst('Exception: ', ''),
+                                  ),
+                                ),
+                              );
+                          }
+                        },
+                  child: Text(isSubmitting ? 'Sending...' : 'Send Inquiry'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   void _openSpotlightSheet(_ClubSpotlight item) {
@@ -363,11 +617,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: SizedBox(
-                  height: 185,
+                  height: 195,
                   width: double.infinity,
                   child: _PhotoSlot(
                     imagePath: item.imagePath,
                     accentColor: item.accentColor,
+                    alignment: item.imageAlignment,
                   ),
                 ),
               ),
@@ -445,7 +700,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: SizedBox(
-                  height: 190,
+                  height: 195,
                   width: double.infinity,
                   child: _PhotoSlot(
                     imagePath: spot.imagePath,
@@ -501,189 +756,186 @@ class _HomeScreenState extends State<HomeScreen> {
     final headingColor = isDark ? Colors.white : AppTheme.deepForestGreen;
     final mutedColor = isDark ? Colors.white70 : Colors.grey.shade700;
 
-    return Scaffold(
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 36),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildAutoHeroCarousel(),
-            const SizedBox(height: 28),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 36),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildAutoHeroCarousel(),
+          const SizedBox(height: 28),
 
-            // Why DeKUT (Photo cards + club spotlights)
-            _SectionWrapper(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _SectionHeading(
-                    eyebrow: 'WHY DEKUT',
-                    title: 'What Makes DeKUT Special',
-                    subtitle:
-                        'Tap any club or highlight badge to view its photo and details.',
-                    headingColor: headingColor,
-                    mutedColor: mutedColor,
-                  ),
-                  const SizedBox(height: 16),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isTwoCol = constraints.maxWidth >= 680;
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: _whyDekutCards.length,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: isTwoCol ? 2 : 1,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
-                          mainAxisExtent: 286,
-                        ),
-                        itemBuilder: (context, index) {
-                          return _WhyDekutCard(
-                            data: _whyDekutCards[index],
-                            isDark: isDark,
-                            headingColor: headingColor,
-                            mutedColor: mutedColor,
-                            onSelectSpotlight: _openSpotlightSheet,
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ],
-              ),
+          // Why DeKUT (Photo cards + club spotlights)
+          _SectionWrapper(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _SectionHeading(
+                  eyebrow: 'WHY DEKUT',
+                  title: 'What Makes DeKUT Special',
+                  subtitle:
+                      'Tap any club or highlight badge to view its photo and details.',
+                  headingColor: headingColor,
+                  mutedColor: mutedColor,
+                ),
+                const SizedBox(height: 16),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isTwoCol = constraints.maxWidth >= 680;
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _whyDekutCards.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: isTwoCol ? 2 : 1,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
+                        mainAxisExtent: 316,
+                      ),
+                      itemBuilder: (context, index) {
+                        return _WhyDekutCard(
+                          data: _whyDekutCards[index],
+                          isDark: isDark,
+                          headingColor: headingColor,
+                          mutedColor: mutedColor,
+                          onSelectSpotlight: _openSpotlightSheet,
+                        );
+                      },
+                    );
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 30),
+          ),
+          const SizedBox(height: 30),
 
-            // Aligned Auto-Scrolling Campus Tour Strip
-            _SectionWrapper(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _SectionHeading(
-                    eyebrow: 'CAMPUS TOUR',
-                    title: 'Around the Grounds',
-                    subtitle:
-                        'Auto-scrolling campus tour—swipe or tap any spot to inspect.',
-                    headingColor: headingColor,
-                    mutedColor: mutedColor,
-                  ),
-                  const SizedBox(height: 14),
-                  NotificationListener<ScrollNotification>(
-                    onNotification: (notification) {
-                      if (notification is ScrollStartNotification &&
-                          notification.dragDetails != null) {
-                        _pauseAutoScrollBriefly();
-                      }
-                      return false;
-                    },
-                    child: SizedBox(
-                      height: 215,
-                      child: ListView.separated(
-                        controller: _tourScrollController,
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _tourSpots.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 14),
-                        itemBuilder: (context, index) {
-                          final spot = _tourSpots[index];
-                          return InkWell(
-                            onTap: () => _openTourSpotSheet(spot),
-                            borderRadius: BorderRadius.circular(18),
-                            child: SizedBox(
-                              width: 260,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(18),
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    _PhotoSlot(
-                                      imagePath: spot.imagePath,
-                                      accentColor: spot.accent,
-                                    ),
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [
-                                            Colors.transparent,
-                                            Colors.black.withValues(alpha: 0.80),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.all(14),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.end,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 3,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: spot.accent,
-                                              borderRadius:
-                                                  BorderRadius.circular(999),
-                                            ),
-                                            child: Text(
-                                              spot.tag,
-                                              style: const TextStyle(
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.w700,
-                                                color: Colors.black87,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            spot.name,
-                                            style: const TextStyle(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w700,
-                                              color: Colors.white,
-                                            ),
-                                          ),
+          // Aligned Auto-Scrolling Campus Tour Strip
+          _SectionWrapper(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _SectionHeading(
+                  eyebrow: 'CAMPUS TOUR',
+                  title: 'Around the Grounds',
+                  subtitle:
+                      'Auto-scrolling campus tour—swipe or tap any spot to inspect.',
+                  headingColor: headingColor,
+                  mutedColor: mutedColor,
+                ),
+                const SizedBox(height: 14),
+                NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification is ScrollStartNotification &&
+                        notification.dragDetails != null) {
+                      _pauseAutoScrollBriefly();
+                    }
+                    return false;
+                  },
+                  child: SizedBox(
+                    height: 215,
+                    child: ListView.separated(
+                      controller: _tourScrollController,
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _tourSpots.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 14),
+                      itemBuilder: (context, index) {
+                        final spot = _tourSpots[index];
+                        return InkWell(
+                          onTap: () => _openTourSpotSheet(spot),
+                          borderRadius: BorderRadius.circular(18),
+                          child: SizedBox(
+                            width: 260,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(18),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  _PhotoSlot(
+                                    imagePath: spot.imagePath,
+                                    accentColor: spot.accent,
+                                  ),
+                                  DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Colors.transparent,
+                                          Colors.black.withValues(alpha: 0.72),
                                         ],
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: spot.accent,
+                                            borderRadius:
+                                                BorderRadius.circular(999),
+                                          ),
+                                          child: Text(
+                                            spot.tag,
+                                            style: const TextStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.black87,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          spot.name,
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(height: 30),
+          ),
+          const SizedBox(height: 30),
 
-            // Action Hub: Apply Online, Book a Visit & Inquiry
-            _SectionWrapper(
-              child: _ConnectHubCard(
-                isDark: isDark,
-                headingColor: headingColor,
-                mutedColor: mutedColor,
-                onApplyOnline: _onApplyOnline,
-                onBookVisit: _onBookVisit,
-                onInquiry: () => _onInquiry(),
-              ),
+          // Action Hub: Apply Online, Book a Visit & Inquiry
+          _SectionWrapper(
+            child: _ConnectHubCard(
+              isDark: isDark,
+              headingColor: headingColor,
+              mutedColor: mutedColor,
+              onApplyOnline: _onApplyOnline,
+              onBookVisit: _onBookVisit,
+              onInquiry: () => _onInquiry(),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildAutoHeroCarousel() {
     return SizedBox(
-      height: 290,
+      height: 265,
       width: double.infinity,
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
@@ -712,17 +964,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
                           colors: [
-                            AppTheme.deepForestGreen.withValues(alpha: 0.72),
-                            Colors.black.withValues(alpha: 0.78),
+                            Colors.black.withValues(alpha: 0.34),
+                            Colors.black.withValues(alpha: 0.62),
                           ],
                         ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 42),
+                      padding: const EdgeInsets.fromLTRB(24, 22, 24, 38),
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 740),
@@ -743,7 +995,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               Text(
                                 slide.title,
                                 style: const TextStyle(
-                                  fontSize: 31,
+                                  fontSize: 30,
                                   fontWeight: FontWeight.w800,
                                   color: Colors.white,
                                   height: 1.15,
@@ -754,7 +1006,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 slide.subtitle,
                                 style: const TextStyle(
                                   fontSize: 14.5,
-                                  color: Colors.white70,
+                                  color: Colors.white,
                                   height: 1.5,
                                 ),
                               ),
@@ -790,7 +1042,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: active ? 22 : 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: active ? AppTheme.accentGold : Colors.white54,
+                        color: active ? AppTheme.accentGold : Colors.white70,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -845,11 +1097,12 @@ class _WhyDekutCard extends StatelessWidget {
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
             child: SizedBox(
-              height: 112,
+              height: 140,
               width: double.infinity,
               child: _PhotoSlot(
                 imagePath: data.imagePath,
                 accentColor: data.accentColor,
+                alignment: data.imageAlignment,
               ),
             ),
           ),
@@ -1043,70 +1296,66 @@ class _ConnectHubCard extends StatelessWidget {
                     color: mutedColor,
                   ),
                 ),
-                const SizedBox(height: 18),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isRow = constraints.maxWidth >= 620;
-                    final tiles = [
-                      _ActionTile(
-                        title: 'Apply Online',
-                        subtitle: 'Begin your application',
-                        icon: Icons.edit_note_rounded,
-                        filled: true,
-                        accentColor: isDark
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: onApplyOnline,
+                      icon: const Icon(Icons.edit_note_rounded, size: 18),
+                      label: const Text('Apply Online'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isDark
                             ? AppTheme.emeraldAccent
                             : AppTheme.primaryGreen,
                         foregroundColor: isDark
                             ? AppTheme.darkBackground
                             : Colors.white,
-                        onTap: onApplyOnline,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                      _ActionTile(
-                        title: 'Book a Visit',
-                        subtitle: 'Plan a campus tour',
-                        icon: Icons.calendar_month_rounded,
-                        filled: false,
-                        accentColor: isDark
-                            ? AppTheme.accentGold
-                            : AppTheme.primaryGreen,
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: onBookVisit,
+                      icon: const Icon(Icons.calendar_month_rounded, size: 18),
+                      label: const Text('Book a Visit'),
+                      style: OutlinedButton.styleFrom(
                         foregroundColor: headingColor,
-                        onTap: onBookVisit,
+                        side: BorderSide(
+                          color: isDark
+                              ? AppTheme.accentGold
+                              : AppTheme.primaryGreen,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                      _ActionTile(
-                        title: 'Send Inquiry',
-                        subtitle: 'Ask our team a question',
-                        icon: Icons.mark_email_read_outlined,
-                        filled: false,
-                        accentColor: isDark
+                    ),
+                    TextButton.icon(
+                      onPressed: onInquiry,
+                      icon: const Icon(Icons.mark_email_read_outlined, size: 18),
+                      label: const Text('Send Inquiry'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: isDark
                             ? AppTheme.accentGold
                             : AppTheme.academicBlue,
-                        foregroundColor: headingColor,
-                        onTap: onInquiry,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                       ),
-                    ];
-
-                    if (isRow) {
-                      return Row(
-                        children: [
-                          Expanded(child: tiles[0]),
-                          const SizedBox(width: 12),
-                          Expanded(child: tiles[1]),
-                          const SizedBox(width: 12),
-                          Expanded(child: tiles[2]),
-                        ],
-                      );
-                    }
-
-                    return Column(
-                      children: [
-                        tiles[0],
-                        const SizedBox(height: 10),
-                        tiles[1],
-                        const SizedBox(height: 10),
-                        tiles[2],
-                      ],
-                    );
-                  },
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1117,98 +1366,23 @@ class _ConnectHubCard extends StatelessWidget {
   }
 }
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.filled,
-    required this.accentColor,
-    required this.foregroundColor,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final bool filled;
-  final Color accentColor;
-  final Color foregroundColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: filled ? accentColor : accentColor.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: filled
-                  ? AppTheme.accentGold
-                  : accentColor.withValues(alpha: 0.55),
-              width: filled ? 1.2 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                icon,
-                size: 22,
-                color: filled ? foregroundColor : accentColor,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                        color: foregroundColor,
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: foregroundColor.withValues(alpha: 0.78),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _PhotoSlot extends StatelessWidget {
   const _PhotoSlot({
     required this.imagePath,
     required this.accentColor,
+    this.alignment = Alignment.center,
   });
 
   final String imagePath;
   final Color accentColor;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
     return Image.asset(
       imagePath,
       fit: BoxFit.cover,
+      alignment: alignment,
       errorBuilder: (_, __, ___) {
         return Container(
           decoration: BoxDecoration(
@@ -1239,7 +1413,7 @@ class _PhotoSlot extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 11,
-                  
+                 
                 ),
               ),
             ],
@@ -1340,6 +1514,7 @@ class _WhyDekutCardData {
     required this.accentColor,
     required this.icon,
     required this.subItems,
+    this.imageAlignment = Alignment.center,
   });
 
   final String title;
@@ -1348,6 +1523,7 @@ class _WhyDekutCardData {
   final Color accentColor;
   final IconData icon;
   final List<_ClubSpotlight> subItems;
+  final Alignment imageAlignment;
 }
 
 class _ClubSpotlight {
@@ -1357,6 +1533,7 @@ class _ClubSpotlight {
     required this.fullDesc,
     required this.imagePath,
     required this.accentColor,
+    this.imageAlignment = Alignment.center,
   });
 
   final String name;
@@ -1364,6 +1541,7 @@ class _ClubSpotlight {
   final String fullDesc;
   final String imagePath;
   final Color accentColor;
+  final Alignment imageAlignment;
 }
 
 class _CampusSpot {
