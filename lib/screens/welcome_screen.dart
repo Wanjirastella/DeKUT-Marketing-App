@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../main.dart';
 import '../theme/app_theme.dart';
 import '../widgets/theme_toggle_button.dart';
 import 'login_screen.dart';
@@ -238,7 +239,7 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
 
                     SizedBox(
                       height: 54,
@@ -270,7 +271,28 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 10),
+
+                    TextButton.icon(
+                      onPressed: () {
+                        DeKUTMarketingApp.enterAppAsGuest();
+                        Navigator.of(context).popUntil((route) => route.isFirst);
+                      },
+                      icon: Icon(
+                        Icons.explore_outlined,
+                        size: 18,
+                        color: highlightColor,
+                      ),
+                      label: Text(
+                        'Browse Without an Account',
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: highlightColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
 
                     Container(
                       padding: const EdgeInsets.symmetric(

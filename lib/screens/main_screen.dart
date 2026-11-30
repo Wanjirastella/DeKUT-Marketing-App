@@ -18,6 +18,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
+  final GlobalKey<HomeScreenState> _homeKey = GlobalKey<HomeScreenState>();
 
   void _switchTab(int index) {
     if (index < 0 || index > 4) return;
@@ -92,12 +93,16 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final pages = <Widget>[
-      HomeScreen(onNavigate: _switchTab),
+    final pages = [
+      HomeScreen(key: _homeKey, onNavigate: _switchTab),
       _withFabSpace(const SchoolsScreen()),
       _withFabSpace(const InstitutesScreen()),
       _withFabSpace(const ShortCoursesScreen()),
-      _withFabSpace(const FAQsScreen()),
+      _withFabSpace(
+        FAQsScreen(
+          onSendInquiry: () => _homeKey.currentState?.openInquiryDialog(),
+        ),
+      ),
     ];
 
     return Scaffold(

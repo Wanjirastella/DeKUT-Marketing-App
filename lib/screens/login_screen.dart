@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../main.dart';
 import '../theme/app_theme.dart';
 import '../widgets/theme_toggle_button.dart';
 import 'main_screen.dart';
@@ -87,10 +88,13 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      Navigator.of(context).pushReplacement(
+      DeKUTMarketingApp.enterAppAsGuest();
+
+      Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
           builder: (_) => const MainScreen(),
         ),
+        (route) => route.isFirst,
       );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;

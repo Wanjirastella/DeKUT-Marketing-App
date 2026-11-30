@@ -29,6 +29,9 @@ class DeKUTMarketingApp extends StatefulWidget {
   static final ValueNotifier<ThemeMode> themeNotifier =
       ValueNotifier(ThemeMode.light);
 
+  static final ValueNotifier<bool> showWelcomeScreen =
+      ValueNotifier(true);
+
   static Future<void> toggleTheme() async {
     final newMode = themeNotifier.value == ThemeMode.light
         ? ThemeMode.dark
@@ -41,6 +44,14 @@ class DeKUTMarketingApp extends StatefulWidget {
       'themeMode',
       newMode == ThemeMode.dark ? 'dark' : 'light',
     );
+  }
+
+  static void openWelcome() {
+    showWelcomeScreen.value = true;
+  }
+
+  static void enterAppAsGuest() {
+    showWelcomeScreen.value = false;
   }
 
   @override
@@ -82,12 +93,15 @@ class AuthGate extends StatelessWidget {
           );
         }
 
-        final user = snapshot.data;
-        if (user != null && user.emailVerified) {
-          return const MainScreen();
-        }
-
-        return const WelcomeScreen();
+        return ValueListenableBuilder<bool>(
+          valueListenable: DeKUTMarketingApp.showWelcomeScreen,
+          builder: (context, forceWelcome, _) {
+            if (forceWelcome) {
+              return const WelcomeScreen();
+            }
+            return const MainScreen();
+          },
+        );
       },
     );
   }

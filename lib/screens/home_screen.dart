@@ -4,18 +4,23 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/submission_service.dart';
 import '../theme/app_theme.dart';
 
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.onNavigate});
 
   final ValueChanged<int>? onNavigate;
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreen> createState() => HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class HomeScreenState extends State<HomeScreen> {
+  void openInquiryDialog({String? prefilledTopic}) =>
+      _onInquiry(prefilledTopic: prefilledTopic);
+
   final PageController _heroController = PageController();
   final ScrollController _tourScrollController = ScrollController();
+
 
   Timer? _heroTimer;
   Timer? _tourTimer;

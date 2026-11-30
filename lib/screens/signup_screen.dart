@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/app_constants.dart';
+import '../main.dart';
 import '../theme/app_theme.dart';
 import '../widgets/theme_toggle_button.dart';
 import 'email_verification_screen.dart';
@@ -63,6 +64,8 @@ class _SignupScreenState extends State<SignupScreen> {
       await user.sendEmailVerification();
 
       if (!mounted) return;
+
+      DeKUTMarketingApp.enterAppAsGuest();
 
       Navigator.pushReplacement(
         context,
