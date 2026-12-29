@@ -20,17 +20,25 @@ class _InstitutesScreenState extends State<InstitutesScreen> {
       'code': 'ITPS',
       'name': 'Institute of Technical & Professional Studies (ITPS)',
       'tagline':
-          'Practical technical, security, leather, and electrical installation training.',
+          'Practical technical, Siemens industrial automation, security, leather, and electrical training.',
       'accent': _primaryGreen,
       'icon': Icons.build_circle_outlined,
       'photos': [
         {
-          'image': 'assets/images/why_practical.jpg',
-          'alignment': Alignment(0, -0.2),
-        },
-        {
           'image': 'assets/images/siemens1.jpg',
           'alignment': Alignment.center,
+        },
+        {
+          'image': 'assets/images/siemens2.jpg',
+          'alignment': Alignment.center,
+        },
+        {
+          'image': 'assets/images/siemens3.jpg',
+          'alignment': Alignment.center,
+        },
+        {
+          'image': 'assets/images/why_practical.jpg',
+          'alignment': Alignment(0, -0.2),
         },
       ],
       'postgrad': const [],
@@ -98,7 +106,7 @@ class _InstitutesScreenState extends State<InstitutesScreen> {
       'icon': Icons.hotel_outlined,
       'photos': [
         {
-          'image': 'assets/images/tour_student_space.jpg',
+          'image': 'assets/images/tour_student_spaces.jpg',
           'alignment': Alignment.center,
         },
         {

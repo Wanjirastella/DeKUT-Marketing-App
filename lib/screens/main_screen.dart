@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-
+import '../features/courses/courses_hub_screen.dart';
+import '../features/enterprises/services_hub_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/profile_sheet.dart';
 import '../widgets/theme_toggle_button.dart';
+import 'ai_home_screen.dart';
 import 'faqs_screen.dart';
 import 'home_screen.dart';
-import 'institutes_screen.dart';
-import 'schools_screen.dart';
-import 'short_courses_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -21,8 +20,16 @@ class _MainScreenState extends State<MainScreen> {
   final GlobalKey<HomeScreenState> _homeKey = GlobalKey<HomeScreenState>();
 
   void _switchTab(int index) {
-    if (index < 0 || index > 4) return;
+    if (index < 0 || index > 3) return;
     setState(() => _selectedIndex = index);
+  }
+
+  void _openAiAssistant() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const AiHomeScreen(),
+      ),
+    );
   }
 
   Widget _withFabSpace(Widget child) {
@@ -94,10 +101,9 @@ class _MainScreenState extends State<MainScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final pages = [
-      HomeScreen(key: _homeKey, onNavigate: _switchTab),
-      _withFabSpace(const SchoolsScreen()),
-      _withFabSpace(const InstitutesScreen()),
-      _withFabSpace(const ShortCoursesScreen()),
+      _withFabSpace(HomeScreen(key: _homeKey, onNavigate: _switchTab)),
+      _withFabSpace(const CoursesHubScreen()),
+      _withFabSpace(const ServicesHubScreen()),
       _withFabSpace(
         FAQsScreen(
           onSendInquiry: () => _homeKey.currentState?.openInquiryDialog(),
@@ -110,6 +116,11 @@ class _MainScreenState extends State<MainScreen> {
       body: IndexedStack(
         index: _selectedIndex,
         children: pages,
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: _FloatingAiCard(
+        isDark: isDark,
+        onTap: _openAiAssistant,
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
@@ -127,17 +138,12 @@ class _MainScreenState extends State<MainScreen> {
           NavigationDestination(
             icon: Icon(Icons.school_outlined),
             selectedIcon: Icon(Icons.school_rounded),
-            label: 'Schools',
+            label: 'Courses',
           ),
           NavigationDestination(
-            icon: Icon(Icons.account_balance_outlined),
-            selectedIcon: Icon(Icons.account_balance_rounded),
-            label: 'Institutes',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.workspace_premium_outlined),
-            selectedIcon: Icon(Icons.workspace_premium_rounded),
-            label: 'Short Courses',
+            icon: Icon(Icons.storefront_outlined),
+            selectedIcon: Icon(Icons.storefront_rounded),
+            label: 'Services',
           ),
           NavigationDestination(
             icon: Icon(Icons.help_outline_rounded),
@@ -145,6 +151,81 @@ class _MainScreenState extends State<MainScreen> {
             label: 'FAQs',
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FloatingAiCard extends StatelessWidget {
+  const _FloatingAiCard({
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cardBg = isDark ? AppTheme.darkElevated : Colors.white;
+    final borderColor = isDark ? AppTheme.accentGold : AppTheme.primaryGreen;
+    final textColor = isDark ? Colors.white : AppTheme.deepForestGreen;
+
+    return Material(
+      color: cardBg,
+      elevation: 6,
+      shadowColor: Colors.black.withValues(alpha: 0.22),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: borderColor, width: 1.5),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppTheme.emeraldAccent.withValues(alpha: 0.18)
+                      : AppTheme.primaryGreen.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.smart_toy_rounded,
+                  size: 20,
+                  color: isDark ? AppTheme.emeraldAccent : AppTheme.primaryGreen,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Ask DeKUT AI',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: textColor,
+                    ),
+                  ),
+                  Text(
+                    'Courses & admissions',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: isDark ? Colors.white70 : Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

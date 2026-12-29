@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/submission_service.dart';
 import '../theme/app_theme.dart';
 
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.onNavigate});
 
@@ -20,7 +19,6 @@ class HomeScreenState extends State<HomeScreen> {
 
   final PageController _heroController = PageController();
   final ScrollController _tourScrollController = ScrollController();
-
 
   Timer? _heroTimer;
   Timer? _tourTimer;
@@ -60,6 +58,8 @@ class HomeScreenState extends State<HomeScreen> {
       title: 'Diverse Student Clubs',
       summary:
           'Join active clubs to build communication, leadership, and teamwork skills beyond class.',
+      detailDescription:
+          'Student life at DeKUT thrives through active clubs and societies where learners build confidence, organize events, lead peers, and explore interests outside the lecture hall.',
       imagePath: 'assets/images/why_clubs.jpg',
       imageAlignment: Alignment(0, -0.25),
       accentColor: AppTheme.primaryGreen,
@@ -106,6 +106,8 @@ class HomeScreenState extends State<HomeScreen> {
       title: 'Green Eco-Campus in Nyeri',
       summary:
           'Fresh air, tree-lined walkways, and a tranquil environment that keeps studying refreshing.',
+      detailDescription:
+          'Set against the scenic Nyeri highlands, DeKUT combines natural greenery, quiet study spots, and conservation grounds that create a peaceful backdrop for academic focus.',
       imagePath: 'assets/images/why_eco_campus.jpg',
       accentColor: AppTheme.emeraldAccent,
       icon: Icons.park_rounded,
@@ -132,6 +134,8 @@ class HomeScreenState extends State<HomeScreen> {
       title: 'Practical & Hands-On Focus',
       summary:
           'Learn through applied work, structured guidance, and real projects—not theory alone.',
+      detailDescription:
+          'Programmes at DeKUT emphasize practical skills, laboratory and studio work, mentorship, and real-world problem solving so graduates are ready for industry and enterprise.',
       imagePath: 'assets/images/why_practical.jpg',
       imageAlignment: Alignment(0, -0.2),
       accentColor: AppTheme.accentGold,
@@ -161,6 +165,8 @@ class HomeScreenState extends State<HomeScreen> {
       title: 'Supportive Campus Community',
       summary:
           'A welcoming student culture where newcomers settle in quickly and build lasting friendships.',
+      detailDescription:
+          'From orientation to peer study groups and cultural celebrations, students find an encouraging community that supports personal growth and academic consistency.',
       imagePath: 'assets/images/why_student_life.jpg',
       imageAlignment: Alignment(0, -0.2),
       accentColor: AppTheme.academicBlue,
@@ -183,6 +189,46 @@ class HomeScreenState extends State<HomeScreen> {
           imagePath: 'assets/images/club_culture_sports.jpg',
           imageAlignment: Alignment(0, -0.25),
           accentColor: AppTheme.crimsonAccent,
+        ),
+      ],
+    ),
+    _WhyDekutCardData(
+      title: 'Graduation Guaranteed',
+      summary:
+          'Structured academics, clear progression, and focused support from admission to graduation.',
+      detailDescription:
+          'With clear curriculum structure, academic advising, and hands-on milestones, students stay on a steady path to complete their programme and graduate on schedule.',
+      imagePath: 'assets/images/grad1.jpg',
+      imageAlignment: Alignment(0, -0.25),
+      accentColor: AppTheme.accentGold,
+      icon: Icons.workspace_premium_rounded,
+      subItems: [
+        _ClubSpotlight(
+          name: 'Graduation Ceremony',
+          tag: 'Academic Milestone',
+          fullDesc:
+              'Celebrating students who complete their studies and step forward with practical skills, confidence, and DeKUT credentials.',
+          imagePath: 'assets/images/grad2.jpg',
+          imageAlignment: Alignment(0, -0.25),
+          accentColor: AppTheme.accentGold,
+        ),
+        _ClubSpotlight(
+          name: 'Graduands & Robes',
+          tag: 'Steady Track',
+          fullDesc:
+              'Structured semesters, workshops, and mentorship help keep learners moving forward toward graduation.',
+          imagePath: 'assets/images/grad3.jpg',
+          imageAlignment: Alignment(0, -0.2),
+          accentColor: AppTheme.primaryGreen,
+        ),
+        _ClubSpotlight(
+          name: 'Celebration Moments',
+          tag: 'Campus Pride',
+          fullDesc:
+              'Graduation brings together families, peers, and faculty to celebrate years of hard work and growth.',
+          imagePath: 'assets/images/grad4.jpg',
+          imageAlignment: Alignment(0, -0.2),
+          accentColor: AppTheme.academicBlue,
         ),
       ],
     ),
@@ -604,6 +650,117 @@ class HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openWhyDekutCardSheet(_WhyDekutCardData data) {
+    _pauseAutoScrollBriefly();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: SizedBox(
+                  height: 195,
+                  width: double.infinity,
+                  child: _PhotoSlot(
+                    imagePath: data.imagePath,
+                    accentColor: data.accentColor,
+                    alignment: data.imageAlignment,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Icon(data.icon, size: 20, color: data.accentColor),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      data.title,
+                      style: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                data.detailDescription,
+                style: const TextStyle(fontSize: 14.5, height: 1.55),
+              ),
+              if (data.subItems.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                const Text(
+                  'Explore Highlights:',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: data.subItems.map((sub) {
+                    return ActionChip(
+                      label: Text(sub.name),
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        _openSpotlightSheet(sub);
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+              const SizedBox(height: 18),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  if (widget.onNavigate != null)
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        widget.onNavigate!(1);
+                      },
+                      icon: const Icon(Icons.school_outlined, size: 17),
+                      label: const Text('Explore Schools'),
+                    ),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      _onBookVisit();
+                    },
+                    icon: const Icon(Icons.calendar_today_outlined, size: 17),
+                    label: const Text('Book a Visit'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      _onInquiry(prefilledTopic: data.title);
+                    },
+                    icon: const Icon(Icons.help_outline_rounded, size: 18),
+                    label: const Text('Send Inquiry'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   void _openSpotlightSheet(_ClubSpotlight item) {
     _pauseAutoScrollBriefly();
     showModalBottomSheet<void>(
@@ -769,7 +926,7 @@ class HomeScreenState extends State<HomeScreen> {
           _buildAutoHeroCarousel(),
           const SizedBox(height: 28),
 
-          // Why DeKUT (Photo cards + club spotlights)
+          // Why DeKUT (Includes Diverse Clubs, Eco-Campus, Practical Focus, Community & Graduation Guaranteed)
           _SectionWrapper(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -778,7 +935,7 @@ class HomeScreenState extends State<HomeScreen> {
                   eyebrow: 'WHY DEKUT',
                   title: 'What Makes DeKUT Special',
                   subtitle:
-                      'Tap any club or highlight badge to view its photo and details.',
+                      'Tap any card to learn more, or tap a highlight badge to view its spotlight.',
                   headingColor: headingColor,
                   mutedColor: mutedColor,
                 ),
@@ -797,11 +954,13 @@ class HomeScreenState extends State<HomeScreen> {
                         mainAxisExtent: 316,
                       ),
                       itemBuilder: (context, index) {
+                        final cardData = _whyDekutCards[index];
                         return _WhyDekutCard(
-                          data: _whyDekutCards[index],
+                          data: cardData,
                           isDark: isDark,
                           headingColor: headingColor,
                           mutedColor: mutedColor,
+                          onTapCard: () => _openWhyDekutCardSheet(cardData),
                           onSelectSpotlight: _openSpotlightSheet,
                         );
                       },
@@ -1068,6 +1227,7 @@ class _WhyDekutCard extends StatelessWidget {
     required this.isDark,
     required this.headingColor,
     required this.mutedColor,
+    required this.onTapCard,
     required this.onSelectSpotlight,
   });
 
@@ -1075,122 +1235,126 @@ class _WhyDekutCard extends StatelessWidget {
   final bool isDark;
   final Color headingColor;
   final Color mutedColor;
+  final VoidCallback onTapCard;
   final ValueChanged<_ClubSpotlight> onSelectSpotlight;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkSurface : Colors.white,
+    return Material(
+      color: isDark ? AppTheme.darkSurface : Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
+        side: BorderSide(
           color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder,
         ),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: AppTheme.deepForestGreen.withValues(alpha: 0.05),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-            child: SizedBox(
-              height: 140,
-              width: double.infinity,
-              child: _PhotoSlot(
-                imagePath: data.imagePath,
-                accentColor: data.accentColor,
-                alignment: data.imageAlignment,
+      elevation: isDark ? 0 : 2,
+      shadowColor: AppTheme.deepForestGreen.withValues(alpha: 0.08),
+      child: InkWell(
+        onTap: onTapCard,
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(18)),
+              child: SizedBox(
+                height: 140,
+                width: double.infinity,
+                child: _PhotoSlot(
+                  imagePath: data.imagePath,
+                  accentColor: data.accentColor,
+                  alignment: data.imageAlignment,
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(15, 11, 15, 13),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(data.icon, size: 18, color: data.accentColor),
-                          const SizedBox(width: 6),
-                          Expanded(
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(15, 11, 15, 13),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(data.icon, size: 18, color: data.accentColor),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                data.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: headingColor,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 13,
+                              color: mutedColor,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          data.summary,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.35,
+                            color: mutedColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: data.subItems.map((sub) {
+                        return InkWell(
+                          onTap: () => onSelectSpotlight(sub),
+                          borderRadius: BorderRadius.circular(999),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: sub.accentColor
+                                  .withValues(alpha: isDark ? 0.18 : 0.11),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: sub.accentColor.withValues(alpha: 0.45),
+                              ),
+                            ),
                             child: Text(
-                              data.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              sub.name,
                               style: TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w800,
-                                color: headingColor,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? Colors.white
+                                    : AppTheme.deepForestGreen,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        data.summary,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          height: 1.35,
-                          color: mutedColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: data.subItems.map((sub) {
-                      return InkWell(
-                        onTap: () => onSelectSpotlight(sub),
-                        borderRadius: BorderRadius.circular(999),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: sub.accentColor
-                                .withValues(alpha: isDark ? 0.18 : 0.11),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: sub.accentColor.withValues(alpha: 0.45),
-                            ),
-                          ),
-                          child: Text(
-                            sub.name,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? Colors.white
-                                  : AppTheme.deepForestGreen,
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ],
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1407,7 +1571,7 @@ class _PhotoSlot extends StatelessWidget {
             children: [
               const Icon(
                 Icons.add_photo_alternate_outlined,
-                
+                color: Colors.white,
                 size: 24,
               ),
               const SizedBox(height: 4),
@@ -1418,7 +1582,7 @@ class _PhotoSlot extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 11,
-                 
+                  color: Colors.white,
                 ),
               ),
             ],
@@ -1515,6 +1679,7 @@ class _WhyDekutCardData {
   const _WhyDekutCardData({
     required this.title,
     required this.summary,
+    required this.detailDescription,
     required this.imagePath,
     required this.accentColor,
     required this.icon,
@@ -1524,6 +1689,7 @@ class _WhyDekutCardData {
 
   final String title;
   final String summary;
+  final String detailDescription;
   final String imagePath;
   final Color accentColor;
   final IconData icon;

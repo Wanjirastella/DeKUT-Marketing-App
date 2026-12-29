@@ -2,221 +2,219 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../main.dart';
+import '../screens/login_screen.dart';
+import '../screens/signup_screen.dart';
+import '../theme/app_theme.dart';
 
-const Color _green = Color(0xFF006837);
-const Color _darkGreen = Color(0xFF003D25);
-const Color _gold = Color(0xFFD4AC45);
-
-String _initialsFor(User? user) {
-  final name = user?.displayName?.trim();
-  if (name != null && name.isNotEmpty) {
-    final parts = name.split(RegExp(r'\s+'));
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return (parts.first[0] + parts.last[0]).toUpperCase();
-  }
-  final email = user?.email;
-  if (email != null && email.isNotEmpty) return email[0].toUpperCase();
-  return '?';
-}
-
-/// Round avatar for the top bar. Tapping it opens the profile sheet.
 class ProfileAvatarButton extends StatelessWidget {
   const ProfileAvatarButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Tooltip(
-      message: 'Profile',
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: () => showProfileSheet(context),
-        child: Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: _gold,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 2),
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        final user = snapshot.data ?? FirebaseAuth.instance.currentUser;
+        final initials = _initialsForUser(user);
+
+        return InkWell(
+          onTap: () => _showProfileSheet(context, user),
+          customBorder: const CircleBorder(),
+          child: CircleAvatar(
+            radius: 17,
+            backgroundColor:
+                isDark ? AppTheme.accentGold : Colors.white.withValues(alpha: 0.92),
+            child: Text(
+              initials,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: isDark ? AppTheme.darkBackground : AppTheme.primaryGreen,
+              ),
+            ),
           ),
-          child: user?.photoURL != null
-              ? ClipOval(
-                  child: Image.network(
-                    user!.photoURL!,
-                    width: 40,
-                    height: 40,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Text(
-                      _initialsFor(user),
-                      style: const TextStyle(
-                        color: _darkGreen,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                )
-              : Text(
-                  _initialsFor(user),
-                  style: const TextStyle(
-                    color: _darkGreen,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
-                ),
-        ),
-      ),
+        );
+      },
     );
   }
-}
 
-Future<void> showProfileSheet(BuildContext context) {
-  return showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (sheetContext) => const _ProfileSheet(),
-  );
-}
+  String _initialsForUser(User? user) {
+    final display = user?.displayName?.trim();
+    if (display != null && display.isNotEmpty) {
+      final parts = display.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+      if (parts.length >= 2) {
+        return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+      }
+      return parts.first[0].toUpperCase();
+    }
 
-class _ProfileSheet extends StatelessWidget {
-  const _ProfileSheet();
+    final email = user?.email?.trim();
+    if (email != null && email.isNotEmpty) {
+      return email[0].toUpperCase();
+    }
 
-  @override
-  Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    final theme = Theme.of(context);
-    final name = (user?.displayName?.trim().isNotEmpty ?? false)
-        ? user!.displayName!
-        : 'DeKUT Student';
-    final email = user?.email ?? 'No email';
-    final verified = user?.emailVerified ?? false;
+    return 'G';
+  }
 
-    return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 38,
-                  backgroundColor: _green,
-                  child: Text(
-                    _initialsFor(user),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
+  void _showProfileSheet(BuildContext context, User? initialUser) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return StreamBuilder<User?>(
+          stream: FirebaseAuth.instance.authStateChanges(),
+          initialData: initialUser,
+          builder: (context, snapshot) {
+            final user = snapshot.data;
+            final isGuest = user == null;
+
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white24 : Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  name,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  email,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: (verified ? _green : Colors.orange)
-                        .withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  const SizedBox(height: 18),
+                  Row(
                     children: [
-                      Icon(
-                        verified ? Icons.verified : Icons.info_outline,
-                        size: 15,
-                        color: verified ? _green : Colors.orange.shade800,
+                      CircleAvatar(
+                        radius: 24,
+                        backgroundColor: isGuest
+                            ? AppTheme.accentGold.withValues(alpha: 0.2)
+                            : AppTheme.primaryGreen.withValues(alpha: 0.14),
+                        child: Icon(
+                          isGuest ? Icons.person_outline_rounded : Icons.person_rounded,
+                          color: isGuest ? AppTheme.accentGold : AppTheme.primaryGreen,
+                          size: 26,
+                        ),
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        verified ? 'Email verified' : 'Email not verified',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: verified ? _green : Colors.orange.shade800,
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isGuest
+                                  ? 'Guest Browser'
+                                  : (user.displayName?.trim().isNotEmpty == true
+                                      ? user.displayName!.trim()
+                                      : 'DeKUT Account'),
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: isDark ? Colors.white : AppTheme.deepForestGreen,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              isGuest
+                                  ? 'Browsing without an account. Register or log in anytime.'
+                                  : (user.email ?? 'Signed in'),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: isDark ? Colors.white70 : Colors.grey.shade600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 22),
-                const Divider(height: 1),
-
-                // Dark / light mode toggle
-                ValueListenableBuilder<ThemeMode>(
-                  valueListenable: DeKUTMarketingApp.themeNotifier,
-                  builder: (context, mode, _) {
-                    return SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      activeThumbColor: _green,
-                      secondary: Icon(
-                        mode == ThemeMode.dark
-                            ? Icons.dark_mode_outlined
-                            : Icons.light_mode_outlined,
-                        color: _green,
-                      ),
-                      title: const Text('Dark mode'),
-                      value: mode == ThemeMode.dark,
-                      onChanged: (_) => DeKUTMarketingApp.toggleTheme(),
-                    );
-                  },
-                ),
-                const Divider(height: 1),
-                const SizedBox(height: 18),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () async {
-                      Navigator.of(context).pop();
-                      // AuthGate listens to auth changes and returns the
-                      // user to the Welcome screen automatically.
-                      await FirebaseAuth.instance.signOut();
-                    },
-                    icon: const Icon(Icons.logout),
-                    label: const Text('Log out'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _green,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      textStyle: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                  const SizedBox(height: 20),
+                  if (isGuest) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const SignupScreen()),
+                          );
+                        },
+                        icon: const Icon(Icons.person_add_alt_1_rounded),
+                        label: const Text('Create an Account'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              isDark ? AppTheme.emeraldAccent : AppTheme.primaryGreen,
+                          foregroundColor:
+                              isDark ? AppTheme.darkBackground : Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const LoginScreen()),
+                          );
+                        },
+                        icon: const Icon(Icons.login_rounded),
+                        label: const Text('Log In'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor:
+                              isDark ? Colors.white : AppTheme.deepForestGreen,
+                          side: BorderSide(
+                            color: isDark ? AppTheme.accentGold : AppTheme.primaryGreen,
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ] else ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          Navigator.of(sheetContext).popUntil((route) => route.isFirst);
+                          DeKUTMarketingApp.openWelcome();
+                          await FirebaseAuth.instance.signOut();
+                        },
+                        icon: const Icon(Icons.logout_rounded),
+                        label: const Text('Log out'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.crimsonAccent,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -57,95 +56,99 @@ class _KcseEvaluatorScreenState extends State<KcseEvaluatorScreen> {
   String _evaluationResult = '';
   bool _isLoading = false;
 
-  void _addCustomSubjectDialog() {
+  Future<void> _addCustomSubjectDialog() async {
     final subjectNameController = TextEditingController();
     String? selectedGrade;
 
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: const Text('Add Other Subject'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: subjectNameController,
-                    decoration: InputDecoration(
-                      labelText:
-                          'Subject Name (e.g. Agriculture, Business)',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return StatefulBuilder(
+            builder: (context, setDialogState) {
+              return AlertDialog(
+                title: const Text('Add Other Subject'),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: subjectNameController,
+                      decoration: InputDecoration(
+                        labelText:
+                            'Subject Name (e.g. Agriculture, Business)',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedGrade,
-                    decoration: InputDecoration(
-                      labelText: 'Select Grade',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedGrade,
+                      decoration: InputDecoration(
+                        labelText: 'Select Grade',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
+                      items: _kcseGrades.map((grade) {
+                        return DropdownMenuItem(
+                          value: grade,
+                          child: Text(grade),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        setDialogState(() {
+                          selectedGrade = val;
+                        });
+                      },
                     ),
-                    items: _kcseGrades.map((grade) {
-                      return DropdownMenuItem(
-                        value: grade,
-                        child: Text(grade),
-                      );
-                    }).toList(),
-                    onChanged: (val) {
-                      setDialogState(() {
-                        selectedGrade = val;
-                      });
+                  ],
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
                     },
+                    child: const Text('Cancel'),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryGreen,
+                    ),
+                    onPressed: () {
+                      final name =
+                          subjectNameController.text.trim();
+
+                      if (name.isNotEmpty &&
+                          selectedGrade != null) {
+                        setState(() {
+                          _customSubjects.add(
+                            DynamicSubject(
+                              name: name,
+                              grade: selectedGrade,
+                            ),
+                          );
+                        });
+
+                        Navigator.pop(dialogContext);
+                      }
+                    },
+                    child: const Text(
+                      'Add',
+                      style: TextStyle(color: Colors.white),
+                    ),
                   ),
                 ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    subjectNameController.dispose();
-                    Navigator.pop(dialogContext);
-                  },
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryGreen,
-                  ),
-                  onPressed: () {
-                    final name =
-                        subjectNameController.text.trim();
-
-                    if (name.isNotEmpty &&
-                        selectedGrade != null) {
-                      setState(() {
-                        _customSubjects.add(
-                          DynamicSubject(
-                            name: name,
-                            grade: selectedGrade,
-                          ),
-                        );
-                      });
-
-                      subjectNameController.dispose();
-                      Navigator.pop(dialogContext);
-                    }
-                  },
-                  child: const Text(
-                    'Add',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
+              );
+            },
+          );
+        },
+      );
+    } finally {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        subjectNameController.dispose();
+      });
+    }
   }
 
   Future<void> _evaluateGrades() async {
@@ -361,8 +364,6 @@ Instructions:
 
   @override
   Widget build(BuildContext context) {
-    const Color primaryGreen = Color(0xFF006837);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text(

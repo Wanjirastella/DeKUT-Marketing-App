@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SchoolsScreen extends StatefulWidget {
-  const SchoolsScreen({super.key});
+  const SchoolsScreen({super.key, this.showAppBar = true});
+
+  final bool showAppBar;
 
   @override
   State<SchoolsScreen> createState() => _SchoolsScreenState();
@@ -32,8 +34,11 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
       'name': 'School of Computer Science & IT',
       'tagline':
           'Computing, software development, data science, and cybersecurity.',
-      'image': 'assets/images/club_tech.jpg',
-      'alignment': Alignment(0, -0.25),
+      'image': 'assets/images/cs1.jpg',
+      'gallery': [
+        'assets/images/cs1.jpg',
+      ],
+      'alignment': Alignment.topCenter,
       'accent': _blue,
       'icon': Icons.code,
       'phd': [
@@ -89,8 +94,14 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
       'name': 'School of Engineering',
       'tagline':
           'Practical civil, mechanical, electrical, mechatronic, and telecom engineering.',
-      'image': 'assets/images/why_practical.jpg',
-      'alignment': Alignment(0, -0.2),
+      'image': 'assets/images/engineering1.jpg',
+      'gallery': [
+        'assets/images/engineering1.jpg',
+        'assets/images/engineering3.jpg',
+        'assets/images/engineering4.jpg',
+        'assets/images/engineering5.jpg',
+      ],
+      'alignment': Alignment.topCenter,
       'accent': _primaryGreen,
       'icon': Icons.precision_manufacturing,
       'phd': [
@@ -173,6 +184,9 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
       'tagline':
           'Applied chemistry, actuarial science, industrial mathematics, and leather technology.',
       'image': 'assets/images/tour_library.jpg',
+      'gallery': [
+        'assets/images/tour_library.jpg',
+      ],
       'alignment': Alignment.center,
       'accent': _emerald,
       'icon': Icons.science,
@@ -225,8 +239,12 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
       'name': 'School of Business Management & Economics',
       'tagline':
           'Business administration, finance, supply chain, analytics, and economics.',
-      'image': 'assets/images/club_marketing.jpg',
-      'alignment': Alignment(0, -0.25),
+      'image': 'assets/images/sob1.jpg',
+      'gallery': [
+        'assets/images/sob1.jpg',
+        'assets/images/sob2.jpg',
+      ],
+      'alignment': Alignment.topCenter,
       'accent': _gold,
       'icon': Icons.analytics,
       'phd': [
@@ -339,6 +357,7 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
           'name': school['name'],
           'tagline': school['tagline'],
           'image': school['image'],
+          'gallery': school['gallery'],
           'alignment': school['alignment'],
           'accent': school['accent'],
           'icon': school['icon'],
@@ -357,38 +376,43 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
   @override
   Widget build(BuildContext context) {
     final filteredSchools = _getFilteredSchools();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7F5),
-      appBar: AppBar(
-        title: const Text(
-          'Academic Schools',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-        ),
-        centerTitle: true,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [_forestGreen, _primaryGreen, Color(0xFF008A48)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
-        elevation: 4,
-      ),
+      backgroundColor:
+          isDark ? const Color(0xFF0E1512) : const Color(0xFFF4F7F5),
+      appBar: widget.showAppBar
+          ? AppBar(
+              title: const Text(
+                'Academic Schools',
+                style:
+                    TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+              ),
+              centerTitle: true,
+              flexibleSpace: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [_forestGreen, _primaryGreen, Color(0xFF008A48)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+              ),
+              elevation: 4,
+            )
+          : null,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
+            constraints: const BoxConstraints(maxWidth: 1040),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: isDark ? const Color(0xFF17221D) : Colors.white,
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: [
                       BoxShadow(
@@ -402,11 +426,16 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                     children: [
                       TextField(
                         controller: _searchController,
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black87,
+                        ),
                         decoration: InputDecoration(
                           hintText:
                               'Search schools or courses (e.g., CS, BBA)...',
                           hintStyle: TextStyle(
-                            color: Colors.grey.shade500,
+                            color: isDark
+                                ? Colors.white54
+                                : Colors.grey.shade500,
                             fontSize: 14,
                           ),
                           prefixIcon:
@@ -424,15 +453,19 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                                 )
                               : null,
                           filled: true,
-                          fillColor: const Color(0xFFF0F7F2),
+                          fillColor: isDark
+                              ? const Color(0xFF1E2C25)
+                              : const Color(0xFFF0F7F2),
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 0,
                             horizontal: 16,
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(30),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFC8E6C9),
+                            borderSide: BorderSide(
+                              color: isDark
+                                  ? Colors.white12
+                                  : const Color(0xFFC8E6C9),
                               width: 1.5,
                             ),
                           ),
@@ -465,13 +498,17 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                                 onSelected: (_) =>
                                     setState(() => _selectedLevel = levelText),
                                 selectedColor: _primaryGreen,
-                                backgroundColor: const Color(0xFFF4F7F5),
+                                backgroundColor: isDark
+                                    ? const Color(0xFF1E2C25)
+                                    : const Color(0xFFF4F7F5),
                                 labelStyle: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
                                   color: selected
                                       ? Colors.white
-                                      : const Color(0xFF1B3B2B),
+                                      : (isDark
+                                          ? Colors.white70
+                                          : const Color(0xFF1B3B2B)),
                                 ),
                               ),
                             );
@@ -487,7 +524,7 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 48),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: isDark ? const Color(0xFF17221D) : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -502,7 +539,7 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                         Text(
                           'No schools or courses match "$_searchQuery"',
                           style: TextStyle(
-                            color: Colors.grey.shade600,
+                            color: Colors.grey.shade500,
                             fontSize: 15,
                           ),
                         ),
@@ -514,13 +551,17 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: filteredSchools.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 14),
+                    separatorBuilder: (_, __) => const SizedBox(height: 16),
                     itemBuilder: (context, index) {
                       final school = filteredSchools[index] as Map;
                       final phd = school['phd'] as List;
                       final postgrad = school['postgrad'] as List;
                       final undergrad = school['undergrad'] as List;
                       final diploma = school['diploma'] as List;
+                      final gallery = (school['gallery'] as List?)
+                              ?.map((e) => e.toString())
+                              .toList() ??
+                          const <String>[];
 
                       final totalCourses = phd.length +
                           postgrad.length +
@@ -528,20 +569,25 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                           diploma.length;
                       final bool autoExpand = school['autoExpand'] == true;
                       final Color accent = school['accent'] as Color;
+                      final Alignment alignment =
+                          school['alignment'] as Alignment;
 
                       return Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color:
+                              isDark ? const Color(0xFF17221D) : Colors.white,
                           borderRadius: BorderRadius.circular(18),
                           boxShadow: [
                             BoxShadow(
-                              color: _primaryGreen.withValues(alpha: 0.08),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
+                              color: _primaryGreen.withValues(alpha: 0.09),
+                              blurRadius: 12,
+                              offset: const Offset(0, 5),
                             ),
                           ],
                           border: Border.all(
-                            color: _primaryGreen.withValues(alpha: 0.14),
+                            color: isDark
+                                ? Colors.white10
+                                : _primaryGreen.withValues(alpha: 0.14),
                             width: 1,
                           ),
                         ),
@@ -550,19 +596,22 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                           child: Column(
                             children: [
                               SizedBox(
-                                height: 135,
+                                height: 220,
                                 width: double.infinity,
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    Image.asset(
-                                      school['image'].toString(),
-                                      fit: BoxFit.cover,
-                                      alignment:
-                                          school['alignment'] as Alignment,
-                                      errorBuilder: (_, __, ___) =>
-                                          ColoredBox(
-                                        color: accent.withValues(alpha: 0.35),
+                                    Container(
+                                      color: const Color(0xFF102018),
+                                      child: Image.asset(
+                                        school['image'].toString(),
+                                        fit: BoxFit.cover,
+                                        alignment: alignment,
+                                        errorBuilder: (_, __, ___) =>
+                                            ColoredBox(
+                                          color:
+                                              accent.withValues(alpha: 0.35),
+                                        ),
                                       ),
                                     ),
                                     DecoratedBox(
@@ -571,8 +620,9 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                                           begin: Alignment.topCenter,
                                           end: Alignment.bottomCenter,
                                           colors: [
-                                            Colors.black.withValues(alpha: 0.15),
-                                            Colors.black.withValues(alpha: 0.65),
+                                            Colors.black.withValues(alpha: 0.08),
+                                            Colors.black.withValues(alpha: 0.25),
+                                            Colors.black.withValues(alpha: 0.78),
                                           ],
                                         ),
                                       ),
@@ -580,17 +630,17 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                                     Positioned(
                                       left: 14,
                                       right: 14,
-                                      bottom: 10,
+                                      bottom: 12,
                                       child: Row(
                                         children: [
                                           CircleAvatar(
-                                            radius: 17,
+                                            radius: 18,
                                             backgroundColor: Colors.white
-                                                .withValues(alpha: 0.92),
+                                                .withValues(alpha: 0.94),
                                             child: Icon(
                                               school['icon'] as IconData,
                                               color: _primaryGreen,
-                                              size: 18,
+                                              size: 19,
                                             ),
                                           ),
                                           const SizedBox(width: 10),
@@ -601,7 +651,7 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
                                                 color: Colors.white,
-                                                fontSize: 12.5,
+                                                fontSize: 13,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),
@@ -643,21 +693,29 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
                                       autoExpand || _searchQuery.isNotEmpty,
                                   title: Text(
                                     school['name'].toString(),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 15.5,
-                                      color: Color(0xFF1B3B2B),
+                                      fontSize: 16,
+                                      color: isDark
+                                          ? Colors.white
+                                          : const Color(0xFF1B3B2B),
                                     ),
                                   ),
                                   subtitle: Text(
                                     '$totalCourses Courses Available',
-                                    style: const TextStyle(
-                                      color: _primaryGreen,
+                                    style: TextStyle(
+                                      color: isDark ? _emerald : _primaryGreen,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
                                     ),
                                   ),
                                   children: [
+                                    if (gallery.length > 1)
+                                      _buildGalleryStrip(
+                                        gallery,
+                                        accent,
+                                        alignment,
+                                      ),
                                     if (phd.isNotEmpty)
                                       _buildLevelSection(
                                         'PhD / Doctorate Programs',
@@ -699,6 +757,41 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
     );
   }
 
+  Widget _buildGalleryStrip(
+    List<String> images,
+    Color accent,
+    Alignment alignment,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+      child: SizedBox(
+        height: 145,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: images.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (context, index) {
+            final path = images[index];
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                width: 215,
+                child: Image.asset(
+                  path,
+                  fit: BoxFit.cover,
+                  alignment: alignment,
+                  errorBuilder: (_, __, ___) => ColoredBox(
+                    color: accent.withValues(alpha: 0.25),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   Widget _buildLevelSection(
     String title,
     List courses,
@@ -709,7 +802,7 @@ class _SchoolsScreenState extends State<SchoolsScreen> {
       children: [
         Container(
           width: double.infinity,
-          color: badgeColor.withValues(alpha: 0.08),
+          color: badgeColor.withValues(alpha: 0.09),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Row(
             children: [
